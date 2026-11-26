@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models import CategoryMastery, Scenario, ScenarioVariant, Badge, Participant
@@ -52,7 +52,7 @@ class AdaptiveLearningEngine:
                 current_difficulty=1,
                 consecutive_correct=0,
                 consecutive_wrong=0,
-                last_updated=datetime.utcnow()
+                last_updated=datetime.now(timezone.utc)
             )
             db.add(record)
             await db.flush()
@@ -67,7 +67,7 @@ class AdaptiveLearningEngine:
     ) -> tuple[CategoryMastery, str | None]:
         mastery = await AdaptiveLearningEngine.get_or_create_mastery(db, participant_id, category)
         mastery.total_attempts += 1
-        mastery.last_updated = datetime.utcnow()
+        mastery.last_updated = datetime.now(timezone.utc)
 
         if is_correct:
             mastery.correct_count += 1
@@ -108,7 +108,7 @@ class AdaptiveLearningEngine:
                 title=defn["title"],
                 description=defn["description"],
                 icon=defn["icon"],
-                awarded_at=datetime.utcnow()
+                awarded_at=datetime.now(timezone.utc)
             )
             db.add(b)
             await db.flush()

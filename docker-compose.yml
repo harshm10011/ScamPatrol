@@ -1,6 +1,23 @@
 version: '3.8'
 
 services:
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cyber_scam_city
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cyber_scam_city"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./backend
@@ -9,9 +26,11 @@ services:
       - "8000:8000"
     environment:
       - PROJECT_NAME=Cyber Scam City API
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/cyber_scam_city
       - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,*
-    volumes:
-      - ./backend/cyber_scam_city.db:/app/cyber_scam_city.db
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   frontend:
     build:
@@ -21,3 +40,6 @@ services:
       - "5173:5173"
     depends_on:
       - backend
+
+volumes:
+  pgdata:

@@ -3,7 +3,7 @@ from fastapi import FastAPI, Depends, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
-from datetime import datetime
+from datetime import datetime, timezone
 import csv
 import io
 
@@ -56,7 +56,7 @@ async def health_check():
         "status": "healthy",
         "service": "Cyber Scam City API",
         "version": settings.VERSION,
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 # ----------------- AUTH & CONSENT -----------------
@@ -64,7 +64,7 @@ async def health_check():
 async def create_participant(data: ParticipantCreate, db: AsyncSession = Depends(get_db)):
     participant = Participant(
         consent_given=data.consent_given,
-        consent_timestamp=datetime.utcnow() if data.consent_given else None
+        consent_timestamp=datetime.now(timezone.utc) if data.consent_given else None
     )
     db.add(participant)
     await db.commit()
@@ -194,7 +194,7 @@ async def submit_decision(data: DecisionSubmit, db: AsyncSession = Depends(get_d
         difficulty_level=variant.difficulty_level,
         score_delta=choice.score_delta,
         response_time_ms=data.response_time_ms,
-        timestamp=datetime.utcnow()
+        timestamp=datetime.now(timezone.utc)
     )
     db.add(response_record)
 
@@ -299,7 +299,7 @@ async def submit_assessment(data: AssessmentSubmit, db: AsyncSession = Depends(g
         max_score=max_score,
         percentage=percentage,
         breakdown=breakdown,
-        completed_at=datetime.utcnow()
+        completed_at=datetime.now(timezone.utc)
     )
     db.add(assessment)
     await db.commit()
