@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PROJECT_NAME=Cyber Scam City API
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000,*
+    volumes:
+      - ./backend/cyber_scam_city.db:/app/cyber_scam_city.db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
