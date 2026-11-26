@@ -11,9 +11,9 @@ class Participant(Base):
     __tablename__ = "participants"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: f"AGENT-{uuid.uuid4().hex[:6].upper()}")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     consent_given: Mapped[bool] = mapped_column(Boolean, default=False)
-    consent_timestamp: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    consent_timestamp: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     sessions: Mapped[list["GameSession"]] = relationship("GameSession", back_populates="participant", cascade="all, delete-orphan")
     mastery_records: Mapped[list["CategoryMastery"]] = relationship("CategoryMastery", back_populates="participant", cascade="all, delete-orphan")
@@ -25,8 +25,8 @@ class GameSession(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: f"SESS-{uuid.uuid4().hex[:8].upper()}")
     participant_id: Mapped[str] = mapped_column(String(64), ForeignKey("participants.id"))
-    started_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
-    ended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     total_score: Mapped[int] = mapped_column(Integer, default=0)
     current_streak: Mapped[int] = mapped_column(Integer, default=0)
     best_streak: Mapped[int] = mapped_column(Integer, default=0)
@@ -98,7 +98,7 @@ class PlayerResponse(Base):
     difficulty_level: Mapped[int] = mapped_column(Integer, default=1)
     score_delta: Mapped[int] = mapped_column(Integer, default=0)
     response_time_ms: Mapped[int] = mapped_column(Integer, default=0)
-    timestamp: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
     session: Mapped["GameSession"] = relationship("GameSession", back_populates="responses")
 
@@ -114,7 +114,7 @@ class CategoryMastery(Base):
     current_difficulty: Mapped[int] = mapped_column(Integer, default=1)
     consecutive_correct: Mapped[int] = mapped_column(Integer, default=0)
     consecutive_wrong: Mapped[int] = mapped_column(Integer, default=0)
-    last_updated: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    last_updated: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
     participant: Mapped["Participant"] = relationship("Participant", back_populates="mastery_records")
 
@@ -127,7 +127,7 @@ class Assessment(Base):
     score: Mapped[int] = mapped_column(Integer, default=0)
     max_score: Mapped[int] = mapped_column(Integer, default=5)
     percentage: Mapped[float] = mapped_column(Float, default=0.0)
-    completed_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     breakdown: Mapped[dict] = mapped_column(JSON, default=dict)
 
     participant: Mapped["Participant"] = relationship("Participant", back_populates="assessments")
@@ -141,6 +141,6 @@ class Badge(Base):
     title: Mapped[str] = mapped_column(String(128))
     description: Mapped[str] = mapped_column(Text)
     icon: Mapped[str] = mapped_column(String(32))
-    awarded_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    awarded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
     participant: Mapped["Participant"] = relationship("Participant", back_populates="badges")
