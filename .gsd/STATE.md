@@ -36,6 +36,7 @@ Completed `/new-project` initialization for **Cyber Scam City**:
 | DECISION-002 | FastAPI + PostgreSQL + SQLAlchemy 2.0 | 2026-11-26 | Phase 1, Phase 5, Phase 6 |
 | DECISION-003 | Transparent Rule-Based Adaptive Engine | 2026-11-26 | Phase 6 |
 | DECISION-004 | Fast-tracked 9-phase MVP Roadmap | 2026-11-26 | All Phases |
+| DECISION-005 | Official UI/UX Design System & 13-Screen Inventory | 2026-11-26 | All UI / Frontend Screens |
 
 ## Blockers
 
