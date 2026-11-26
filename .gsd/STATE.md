@@ -7,22 +7,17 @@ updated: 2026-11-26
 ## Current Position
 
 **Milestone:** v1.0-mvp  
-**Phase:** Complete Functional Serious Game MVP Delivered  
-**Status:** verifying  
-**Plan:** All 9 fast-tracked phases implemented and verified  
+**Phase:** 1 - Foundation & Core Stack Setup (verified)  
+**Status:** ✅ Complete and verified  
+**Plan:** Ready for Phase 2 verification / review  
 
 ## Last Action
 
-Delivered full-stack Cyber Scam City application:
-- Interactive 2D Isometric Virtual City Canvas (5 districts, 3D building projection, autonomous vehicles, camera pan/zoom/reset, district exploration modal)
-- 4 Realistic Serious Game Simulations (Bank/KYC Call with caller ID & speech transcription, Lottery Prize SMS, Fake Job Offer fee trap, Marketplace Reverse QR-Code trap)
-- Transparent Rule-Based Adaptive Learning Engine (real-time category mastery, priority queue, error velocity tracking, tiered difficulty, badge automation)
-- Empirical Pre-Test & Post-Test Assessment Suite with side-by-side score delta ($\Delta$) reporting for DSN3099 research
-- Complete Academic Admin Analytics Portal with cohort KPIs, error distribution charts, and live anonymized CSV dataset export
-- FastAPI Async REST Backend + SQLite/PostgreSQL persistence
-- React 18 + TypeScript + Vite + Tailwind CSS frontend with 0 build errors
-- All 10 backend integration test checks passing
-- Docker Compose & instant one-click `./start.sh` runner provided
+Phase 1 independently verified by `gsd-verifier` with 4/4 must-haves verified:
+- Backend FastAPI application with `/api/v1/health`, CORS, env config wiring (`PROJECT_NAME`, `CORS_ORIGINS`, `DATABASE_URL`, `ADMIN_API_KEY`), Pydantic v2 schemas, and seed data.
+- Frontend React 18 + TypeScript + Vite + Tailwind CSS with design tokens (`#101A2B`, `#172A3A`, `#20C997`, `#38BDF8`, `#F5B942`, `#F06464`) and clean production build.
+- Database & persistence: SQLite/PostgreSQL runtime compatibility with `asyncpg`, Alembic migrations (`alembic upgrade head`) creating all 10 tables with `DateTime(timezone=True)` / `TIMESTAMP WITH TIME ZONE`, `tests/run_verification.py` (10/10), and `pytest -v` (2/2) passing.
+- Docker Compose & deployment: `docker-compose.yml` (PostgreSQL 15 service + healthcheck), `backend/Dockerfile` (`alembic upgrade head`), `frontend/Dockerfile` + `frontend/nginx.conf` (`/api/` reverse proxy), and `start.sh`.
 
 ## Next Steps
 

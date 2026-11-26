@@ -1,178 +1,160 @@
 ---
 phase: 1
-verified: 2026-11-26T08:37:00Z
-status: gaps_found
-score: 2/4 must-haves verified
-is_re_verification: false
-gaps:
-  - truth: "Database & persistence layer supports SQLite and PostgreSQL at runtime with Alembic migrations and verified data models"
-    status: failed
-    reason: "SQLite works and SQLAlchemy models compile to PostgreSQL DDL, but no PostgreSQL driver (asyncpg/psycopg) or Alembic setup exists in the codebase or venv."
-    artifacts:
-      - path: "backend/requirements.txt"
-        issue: "Missing asyncpg (or psycopg) PostgreSQL driver, alembic, and pytest-asyncio"
-      - path: "backend/app/database.py"
-        issue: "create_async_engine('postgresql+asyncpg://...') fails with ModuleNotFoundError: No module named 'asyncpg'"
-      - path: "backend/alembic.ini"
-        issue: "Missing Alembic configuration and migration scripts referenced in ROADMAP.md Plan 1.3 and SPEC.md"
-    missing:
-      - "Add asyncpg and alembic (plus pytest-asyncio) to backend/requirements.txt and install in backend/venv"
-      - "Initialize Alembic (alembic.ini and alembic/env.py) wired to app.config.settings.DATABASE_URL and app.models.Base.metadata"
-      - "Create initial Alembic migration for all 10 tables"
-  - truth: "Docker Compose & start script run the full stack (frontend, FastAPI backend, PostgreSQL) with working API routing"
-    status: failed
-    reason: "docker-compose.yml has no PostgreSQL service and passes env vars ignored by config.py; frontend/Dockerfile nginx lacks an /api reverse proxy so frontend /api/v1 requests return 404 in container."
-    artifacts:
-      - path: "docker-compose.yml"
-        issue: "No postgres service; mounts SQLite file ./backend/cyber_scam_city.db; passes PROJECT_NAME and CORS_ORIGINS ignored by backend/app/config.py"
-      - path: "backend/app/config.py"
-        issue: "Settings uses pydantic.BaseModel and only reads DATABASE_URL and ADMIN_API_KEY via os.getenv, ignoring PROJECT_NAME and CORS_ORIGINS env vars"
-      - path: "frontend/Dockerfile"
-        issue: "nginx:alpine serves /app/dist on port 5173 without proxying /api/ to backend:8000, breaking frontend/src/api/client.ts (API_BASE = '/api/v1')"
-    missing:
-      - "Add postgres:15-alpine service with healthcheck and DATABASE_URL wiring in docker-compose.yml"
-      - "Update backend/app/config.py to honor PROJECT_NAME and CORS_ORIGINS environment variables"
-      - "Add frontend/nginx.conf with location /api/ proxy_pass http://backend:8000/api/ and wire it into frontend/Dockerfile"
+verified: 2026-11-26T08:54:37Z
+status: passed
+score: 4/4 must-haves verified
+is_re_verification: true
 ---
 
-# Phase 1 Verification: Foundation & Core Stack Setup
+# Phase 1 Verification (Re-Verification): Foundation & Core Stack Setup
+
+> **Re-verification scope:** Performed after gap closure plan `1.6-PLAN.md` against the actual codebase and freshly executed empirical commands.
 
 ## Must-Haves
-
-Derived from `.gsd/ROADMAP.md` (Phase 1 Objective, Plans 1.1–1.3), `.gsd/REQUIREMENTS.md` (`REQ-01`, `NFR-03`), `.gsd/SPEC.md`, and the Phase 1 verification checklist.
 
 ### Truths
 | Truth | Status | Evidence |
 |-------|--------|----------|
-| 1. Backend setup: FastAPI app with `/api/v1/health`, CORS, Pydantic v2 schemas, SQLAlchemy 2.0 async engine, seed fixtures, and zero PII (`NFR-03`) | ✓ VERIFIED | ASGI test returned `200 OK` on `GET /api/v1/health` (`{'status': 'healthy', 'service': 'Cyber Scam City API', 'version': '1.0.0', ...}`) and `200 OK` on `OPTIONS` with `access-control-allow-origin: http://localhost:5173`; `backend/app/schemas/__init__.py` uses Pydantic v2 `ConfigDict`; `backend/app/database.py` configures `create_async_engine` + `async_sessionmaker`; `seed_database` populates 5 districts and 4 scenarios; `Participant` stores zero PII. |
-| 2. Frontend setup: React 18 + TypeScript + Vite + Tailwind CSS with design tokens (`#101A2B`, `#172A3A`, `#20C997`, `#38BDF8`, `#F5B942`, `#F06464`), API client, and clean build | ✓ VERIFIED | `frontend/package.json` specifies `react ^18.3.1`, `typescript ~5.7.2`, `vite ^6.1.0`, `tailwindcss ^3.4.17`; `frontend/tailwind.config.js` defines all 6 exact hex tokens (`midnight`, `slate.850`, `cyber.teal`, `cyber.blue`, `cyber.amber`, `cyber.coral`); `frontend/src/api/client.ts` connects to `/api/v1/*`; `npm --prefix /Users/harshmehrotra/EPICS/frontend run build` (`tsc && vite build`) exited 0 (`✓ 1601 modules transformed`, `✓ built in 3.27s`). |
-| 3. Database & persistence: SQLite/PostgreSQL runtime compatibility, SQLAlchemy 2.0 models (participants, sessions, districts, scenarios, responses, mastery, assessments), Alembic migrations, and verification suite | ✗ FAILED | SQLite passes `run_verification.py` (10/10 checks, exit 0) and `pytest -v` (2/2 passed, exit 0), and all 10 tables compile to PostgreSQL DDL. **However**, `create_async_engine('postgresql+asyncpg://user:pass@localhost/db')` failed with `ModuleNotFoundError: No module named 'asyncpg'`; neither `asyncpg`/`psycopg` nor `alembic` is in `backend/requirements.txt` or `backend/venv`, and no Alembic files exist. |
-| 4. Docker Compose & start script: `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, and `start.sh` | ✗ FAILED | `start.sh` is executable (`-rwxr-xr-x`) and `uvicorn` (`0.54.0`) + `vite` dev work locally. **However**, `docker-compose.yml` has no PostgreSQL service (mounts SQLite DB file instead) and sets `PROJECT_NAME`/`CORS_ORIGINS` env vars ignored by `backend/app/config.py`; `frontend/Dockerfile` configures `nginx:alpine` on port 5173 without a `/api` `proxy_pass` to `backend:8000`, so `/api/v1/*` calls in `frontend/src/api/client.ts` will 404 inside Docker Compose; `docker`/`docker-compose` CLI is absent on host. |
+| 1. Backend setup: FastAPI application with `/api/v1/health`, CORS, env config wiring (`PROJECT_NAME`, `CORS_ORIGINS`, `DATABASE_URL`, `ADMIN_API_KEY`), Pydantic v2 models, SQLAlchemy 2.0 database engine, and seed fixtures | ✓ VERIFIED | ASGI `GET /api/v1/health` returned `200 OK` (`{'status': 'healthy', 'service': 'Cyber Scam City API', 'version': '1.0.0', 'timestamp': '2026-11-26T08:53:29.638206+00:00'}`) with `access-control-allow-origin: http://localhost:5173`; `OPTIONS /api/v1/health` returned `200 OK` with `access-control-allow-origin: http://localhost:5173`. `backend/app/config.py` parsed all 4 env overrides (`PROJECT_NAME`, `CORS_ORIGINS`, `DATABASE_URL`, `ADMIN_API_KEY`). `backend/app/schemas/__init__.py` uses Pydantic v2 `ConfigDict(from_attributes=True)`. `backend/app/database.py` defines `create_async_engine`, `async_sessionmaker`, and `DeclarativeBase`. `backend/app/services/seed_data.py` seeds 5 districts, 4 scenarios, 5 variants, 15 choices, and 5 assessment questions. |
+| 2. Frontend setup: React 18 + TypeScript + Vite + Tailwind CSS configuration with design tokens (`#101A2B`, `#172A3A`, `#20C997`, `#38BDF8`, `#F5B942`, `#F06464`) and clean production build | ✓ VERIFIED | `frontend/package.json` specifies `react ^18.3.1`, `react-dom ^18.3.1`, `typescript ~5.7.2`, `vite ^6.1.0`, `tailwindcss ^3.4.17`. `frontend/tailwind.config.js` defines `midnight: "#101A2B"`, `slate.850: "#172A3A"`, `cyber.teal: "#20C997"`, `cyber.blue: "#38BDF8"`, `cyber.amber: "#F5B942"`, `cyber.coral: "#F06464"`, and tokens are actively referenced across `frontend/src/`. `env PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin npm --prefix /Users/harshmehrotra/EPICS/frontend run build` (`tsc && vite build`) exited `0` (`✓ 1601 modules transformed.`, `✓ built in 9.42s`). |
+| 3. Database & persistence: SQLite/PostgreSQL runtime compatibility with `asyncpg`, Alembic migrations (`alembic upgrade head`) creating all 10 tables with `DateTime(timezone=True)`, `run_verification.py`, and `pytest -v` | ✓ VERIFIED | All 8 `DateTime` columns in `backend/app/models/__init__.py` (`participants.created_at`, `participants.consent_timestamp`, `game_sessions.started_at`, `game_sessions.ended_at`, `player_responses.timestamp`, `category_mastery.last_updated`, `assessments.completed_at`, `badges.awarded_at`) declare `DateTime(timezone=True)` and compile to `TIMESTAMP WITH TIME ZONE` under `PGDialect_asyncpg`. `backend/alembic/versions/0001_initial_schema_initial_schema.py` creates all 10 tables with `sa.DateTime(timezone=True)` and drops all 10 in `downgrade()`. On a fresh SQLite DB, `alembic upgrade head` exited `0` creating all 10 tables (`+ alembic_version`), `alembic check` exited `0`, `alembic downgrade base` exited `0`, re-`upgrade head` exited `0`, and seeding + ASGI writes succeeded without `init_db()`. Offline `alembic upgrade head --sql` for PostgreSQL emitted `CREATE TABLE` DDL for all 10 tables using `TIMESTAMP WITH TIME ZONE`. `tests/run_verification.py` (10/10) and `pytest -v` (2/2) exited `0`, and stray root `test_alembic.db` is removed. |
+| 4. Docker Compose & start script: `docker-compose.yml` (PostgreSQL 15 service + healthcheck), `backend/Dockerfile` (`alembic upgrade head`), `frontend/Dockerfile` + `frontend/nginx.conf` (`/api/` `proxy_pass`), and `start.sh` | ✓ VERIFIED | `docker-compose.yml` defines `postgres` (`postgres:15-alpine`, `pg_isready -U postgres -d cyber_scam_city` healthcheck, `pgdata` volume), `backend` (`DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/cyber_scam_city`, `depends_on: postgres: condition: service_healthy`), and `frontend`. `backend/Dockerfile` executes `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000`. `frontend/nginx.conf` listens on `5173` and proxies `/api/` to `http://backend:8000/api/`; `frontend/Dockerfile` copies `nginx.conf` to `/etc/nginx/conf.d/default.conf`. `start.sh` is executable (`-rwxr-xr-x`) and passes `bash -n /Users/harshmehrotra/EPICS/start.sh` (exit `0`). |
 
 ### Artifacts
 | Path | Exists | Substantive | Wired | Notes |
 |------|--------|-------------|-------|-------|
-| `backend/app/main.py` | ✓ | ✓ | ✓ | FastAPI app, CORS, lifespan seeding, `/api/v1/health` + domain endpoints |
-| `backend/app/config.py` | ✓ | ⚠️ | ✓ | Reads `DATABASE_URL` & `ADMIN_API_KEY`; ignores `PROJECT_NAME` & `CORS_ORIGINS` env vars |
+| `backend/app/main.py` | ✓ | ✓ | ✓ | FastAPI app, CORS, lifespan seeding, `/api/v1/health` + REST endpoints |
+| `backend/app/config.py` | ✓ | ✓ | ✓ | Reads `PROJECT_NAME`, `DATABASE_URL`, `ADMIN_API_KEY`, and comma-separated `CORS_ORIGINS` |
 | `backend/app/database.py` | ✓ | ✓ | ✓ | SQLAlchemy 2.0 `create_async_engine`, `async_sessionmaker`, `DeclarativeBase` |
-| `backend/app/models/__init__.py` | ✓ | ✓ | ✓ | 10 models (`Participant`, `GameSession`, `District`, `Scenario`, `ScenarioVariant`, `ScenarioChoice`, `PlayerResponse`, `CategoryMastery`, `Assessment`, `Badge`) |
-| `backend/app/schemas/__init__.py` | ✓ | ✓ | ✓ | Pydantic v2 `BaseSchema` and 14 request/response schemas |
-| `backend/app/services/seed_data.py` | ✓ | ✓ | ✓ | 5 districts, 4 scenarios, 5 variants, 15 choices, 5 assessment questions |
-| `backend/requirements.txt` | ✓ | ✗ | ✓ | Missing `asyncpg`, `alembic`, and `pytest-asyncio` |
-| `backend/alembic.ini` & `backend/alembic/` | ✗ | ✗ | ✗ | Missing Alembic migration scaffolding (ROADMAP Plan 1.3 & SPEC.md) |
-| `frontend/package.json` | ✓ | ✓ | ✓ | React 18, TS, Vite, Tailwind (lacks `@tanstack/react-query` / `zustand` from SPEC) |
-| `frontend/tailwind.config.js` | ✓ | ✓ | ✓ | Contains all 6 required hex design tokens |
-| `frontend/vite.config.ts` | ✓ | ✓ | ✓ | Proxies `/api` to `http://127.0.0.1:8000` in dev mode |
+| `backend/app/models/__init__.py` | ✓ | ✓ | ✓ | All 10 ORM models; all 8 timestamp columns use `DateTime(timezone=True)` |
+| `backend/app/schemas/__init__.py` | ✓ | ✓ | ✓ | Pydantic v2 `BaseSchema` (`ConfigDict(from_attributes=True)`) and 14 schemas |
+| `backend/app/services/seed_data.py` | ✓ | ✓ | ✓ | 5 districts, 4 scenarios, 5 variants, 15 choices, 5 pre/post test questions |
+| `backend/requirements.txt` | ✓ | ✓ | ✓ | Includes `asyncpg>=0.29.0`, `alembic>=1.13.0`, `pytest-asyncio>=0.23.0` |
+| `backend/alembic.ini` & `backend/alembic/env.py` | ✓ | ✓ | ✓ | Async Alembic runner wired to `settings.DATABASE_URL` and `Base.metadata` |
+| `backend/alembic/versions/0001_initial_schema_initial_schema.py` | ✓ | ✓ | ✓ | Creates all 10 application tables with `sa.DateTime(timezone=True)`; drops all 10 in `downgrade()` |
+| `frontend/package.json` | ✓ | ✓ | ✓ | React 18.3.1, TypeScript ~5.7.2, Vite 6.1.0, Tailwind 3.4.17 |
+| `frontend/tailwind.config.js` | ✓ | ✓ | ✓ | Contains all 6 required hex tokens (`#101A2B`, `#172A3A`, `#20C997`, `#38BDF8`, `#F5B942`, `#F06464`) |
+| `frontend/vite.config.ts` | ✓ | ✓ | ✓ | Dev proxy `/api` → `http://127.0.0.1:8000` |
 | `frontend/src/api/client.ts` | ✓ | ✓ | ✓ | Typed REST client targeting `/api/v1` |
-| `docker-compose.yml` | ✓ | ✗ | ✗ | Missing PostgreSQL service; env var mismatch with `config.py` |
-| `backend/Dockerfile` | ✓ | ✓ | ✓ | Python 3.11-slim + uvicorn on port 8000 |
-| `frontend/Dockerfile` | ✓ | ✗ | ✗ | `nginx:alpine` lacks `/api` proxy to `backend:8000` |
-| `start.sh` | ✓ | ✓ | ✓ | Executable local runner for uvicorn + Vite dev server |
+| `docker-compose.yml` | ✓ | ✓ | ✓ | `postgres:15-alpine` + healthcheck, `backend` (`postgresql+asyncpg://...`), `frontend` |
+| `backend/Dockerfile` | ✓ | ✓ | ✓ | Runs `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000` |
+| `frontend/Dockerfile` & `frontend/nginx.conf` | ✓ | ✓ | ✓ | Multi-stage Node 20 → Nginx Alpine on `5173` with `/api/` → `http://backend:8000/api/` |
+| `start.sh` | ✓ | ✓ | ✓ | Executable local full-stack launcher; passes `bash -n` |
 
 ### Key Links
 | From | To | Via | Status |
 |------|----|-----|--------|
 | `backend/app/main.py` | `backend/app/database.py` & `seed_data.py` | `lifespan` (`init_db`, `seed_database`) & `Depends(get_db)` | ✓ WIRED |
-| `backend/app/database.py` | SQLite (`aiosqlite`) | `sqlite+aiosqlite:///./cyber_scam_city.db` | ✓ WIRED |
-| `backend/app/database.py` | PostgreSQL (`asyncpg`) | `create_async_engine('postgresql+asyncpg://...')` | ✗ NOT_WIRED (`ModuleNotFoundError: No module named 'asyncpg'`) |
-| `frontend/src/App.tsx` | `frontend/src/api/client.ts` | `api.getDistricts()`, `api.getScenarios()`, etc. | ✓ WIRED |
-| `frontend/vite.config.ts` | `backend/app/main.py` | `/api` dev proxy → `http://127.0.0.1:8000` | ✓ WIRED (dev only) |
-| `frontend/Dockerfile` (`nginx`) | `docker-compose.yml` (`backend:8000`) | `/api` reverse proxy | ✗ NOT_WIRED (no `proxy_pass` configured) |
-| `docker-compose.yml` | PostgreSQL container | `postgres` service + `DATABASE_URL` | ✗ NOT_WIRED (no `postgres` service) |
+| `backend/app/config.py` | `docker-compose.yml` env vars | `os.getenv` (`PROJECT_NAME`, `DATABASE_URL`, `CORS_ORIGINS`, `ADMIN_API_KEY`) | ✓ WIRED |
+| `backend/app/database.py` & `models/__init__.py` | PostgreSQL (`asyncpg`) | `create_async_engine('postgresql+asyncpg://...')` & `DateTime(timezone=True)` (`TIMESTAMP WITH TIME ZONE`) | ✓ WIRED |
+| `backend/alembic/env.py` | `backend/alembic/versions/0001_initial_schema_initial_schema.py` | `alembic upgrade head` (10 tables + `alembic check` exit `0`) | ✓ WIRED |
+| `frontend/nginx.conf` | `docker-compose.yml` (`backend:8000`) | `location /api/ { proxy_pass http://backend:8000/api/; }` | ✓ WIRED |
+| `docker-compose.yml` (`backend`) | `docker-compose.yml` (`postgres`) | `depends_on: postgres: condition: service_healthy` + `DATABASE_URL` | ✓ WIRED |
 
 ---
 
 ## Empirical Command Output
 
 ### 1. Frontend Build Check
-Command: `env PATH="/usr/local/bin:/opt/homebrew/bin:$PATH" npm --prefix /Users/harshmehrotra/EPICS/frontend run build`
+Command: `env PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin npm --prefix /Users/harshmehrotra/EPICS/frontend run build`
 ```text
 > cyber-scam-city-frontend@1.0.0 build
 > tsc && vite build
 
 vite v6.4.6 building for production...
-...
 ✓ 1601 modules transformed.
 dist/index.html                   1.03 kB │ gzip:  0.62 kB
 dist/assets/index-PkRlP-mI.css   27.54 kB │ gzip:  5.78 kB
 dist/assets/index-CNjMfVdU.js   216.66 kB │ gzip: 62.62 kB
-✓ built in 3.27s
+✓ built in 9.42s
 ```
 Exit code: `0`.
 
 ### 2. Backend Verification Suite
-Command: `/Users/harshmehrotra/EPICS/backend/venv/bin/python -c "import os, runpy, sys; os.chdir('/Users/harshmehrotra/EPICS/backend'); sys.path.insert(0, '.'); runpy.run_path('tests/run_verification.py', run_name='__main__')"`
+Command: `backend/venv/bin/python -c "import os, subprocess, sys; sys.exit(subprocess.call(['venv/bin/python', 'tests/run_verification.py'], cwd='backend', env={**os.environ, 'PYTHONPATH': '.'}))"`
 ```text
 Initializing database...
 Database initialized and seeded.
-✓ Health Check Passed: {'status': 'healthy', 'service': 'Cyber Scam City API', 'version': '1.0.0', 'timestamp': '2026-11-26T08:32:53.365229'}
-✓ Participant Created: AGENT-D8F566
-✓ Session Started: SESS-18B31410
+✓ Health Check Passed: {'status': 'healthy', 'service': 'Cyber Scam City API', 'version': '1.0.0', 'timestamp': '2026-11-26T08:52:23.152448+00:00'}
+✓ Participant Created: AGENT-9BC148
+✓ Session Started: SESS-49E75F1C
 ✓ Districts Verified (5 districts): ['Banking & Financial District', 'Marketplace & Commerce Strip', 'Corporate Career Hub', 'Residential Palms', 'Public Cyber Safety Centre']
 ✓ Scenarios Verified (4 scenarios): ['Urgent Bank Account Deactivation Threat', 'Viral Kaun Banega Crorepati / Lucky Draw Lottery', 'Work-From-Home High Salary YouTube/Telegram Task Fraud', 'Reverse QR-Code Payment Trap on Marketplace']
 ✓ Decision Evaluated: + 100 pts, Streak: 1
 ✓ Adaptive Engine Recommendation: LOTTERY_PRIZE | Reason: Prioritizing LOTTERY PRIZE: Targeting your lowest mastery area to strengthen your defenses.
 ✓ Pre-Test Assessment Passed: 100.0 %
-✓ Admin Analytics KPIs: {'total_participants': 3, 'total_sessions': 3, 'total_decisions_made': 3, 'avg_pre_test_score': 100.0, 'avg_post_test_score': 0.0, 'avg_improvement_delta': -100.0}
-✓ Admin CSV Export Verified: 444 bytes
+✓ Admin Analytics KPIs: {'total_participants': 11, 'total_sessions': 11, 'total_decisions_made': 11, 'avg_pre_test_score': 100.0, 'avg_post_test_score': 0.0, 'avg_improvement_delta': -100.0}
+✓ Admin CSV Export Verified: 1324 bytes
 
 ================ ALL 10 BACKEND VERIFICATION CHECKS PASSED ================
 ```
 Exit code: `0`.
 
 ### 3. Backend Pytest Suite
-Command: `/Users/harshmehrotra/EPICS/backend/venv/bin/python -c "import os, pytest, sys; os.chdir('/Users/harshmehrotra/EPICS/backend'); sys.path.insert(0, '.'); sys.exit(pytest.main(['-v']))"`
+Command: `backend/venv/bin/python -c "import os, subprocess, sys; sys.exit(subprocess.call(['venv/bin/pytest', '-v'], cwd='backend', env={**os.environ, 'PYTHONPATH': '.'}))"`
 ```text
 tests/test_api.py::test_health_check PASSED                              [ 50%]
 tests/test_api.py::test_full_game_loop PASSED                            [100%]
-======================== 2 passed, 11 warnings in 1.48s ========================
+
+============================== 2 passed in 1.64s ===============================
 ```
 Exit code: `0`.
 
-### 4. ASGI Health Endpoint & CORS Headers Check
-Command: `httpx.AsyncClient(transport=ASGITransport(app=app))` `GET` & `OPTIONS /api/v1/health` with `Origin: http://localhost:5173`
-```text
-GET 200 {'content-length': '111', 'content-type': 'application/json', 'access-control-allow-origin': 'http://localhost:5173', 'access-control-allow-credentials': 'true', 'vary': 'Origin'} {'status': 'healthy', 'service': 'Cyber Scam City API', 'version': '1.0.0', 'timestamp': '2026-11-26T08:35:00.327222'}
-OPTIONS 200 {'vary': 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network', 'access-control-allow-methods': 'DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY', 'access-control-max-age': '600', 'access-control-allow-credentials': 'true', 'access-control-allow-origin': 'http://localhost:5173', 'content-length': '2', 'content-type': 'text/plain; charset=utf-8'}
-```
-Exit code: `0`.
+### 4. Alembic Fresh Database Migration, Check, Downgrade & Runtime Seeding
+1. Fresh SQLite database (`alembic -c alembic.ini upgrade head`, `alembic -c alembic.ini check`, `alembic -c alembic.ini downgrade base`, re-`upgrade head` inside an ephemeral `TemporaryDirectory`):
+   ```text
+   UPGRADE_RC: 0
+   INFO  [alembic.runtime.migration] Running upgrade  -> 0001_initial_schema, initial_schema
+   TABLES: 11 ['alembic_version', 'assessments', 'badges', 'category_mastery', 'districts', 'game_sessions', 'participants', 'player_responses', 'scenario_choices', 'scenario_variants', 'scenarios']
+   CHECK_RC: 0
+   No new upgrade operations detected.
+   DOWNGRADE_RC: 0
+   AFTER_DOWNGRADE_TABLES: ['alembic_version']
+   REUPGRADE_RC: 0
+   ```
+2. Runtime seeding & API write on fresh Alembic-migrated DB (without `init_db()`):
+   ```text
+   ALEMBIC_SEED_COUNTS: {'districts': 5, 'scenarios': 4, 'variants': 5, 'choices': 15}
+   PARTICIPANT_CREATED_ON_ALEMBIC_SCHEMA: {'id': 'AGENT-073F3D', 'created_at': '2026-11-26T08:53:32.005092', 'consent_given': True}
+   ```
+3. Offline PostgreSQL SQL generation (`DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/cyber_scam_city`, `alembic -c alembic.ini upgrade head --sql`):
+   - `SQL_RC: 0`
+   - Generated `CREATE TABLE` DDL for all 10 application tables (`districts`, `participants`, `assessments`, `badges`, `category_mastery`, `game_sessions`, `scenarios`, `scenario_variants`, `player_responses`, `scenario_choices`) + `alembic_version`.
+   - All 8 timestamp columns emit `TIMESTAMP WITH TIME ZONE` (zero `WITHOUT TIME ZONE` occurrences).
+4. Stray root DB check (`ls -la /Users/harshmehrotra/EPICS/*.db`): no matches found (stray `test_alembic.db` deleted).
 
-### 5. PostgreSQL DDL & Async Engine Compatibility Check
-Command: Compile PostgreSQL DDL for all 10 tables and instantiate `create_async_engine('postgresql+asyncpg://user:pass@localhost/db')`
-```text
-DDL tables: ['participants', 'game_sessions', 'districts', 'scenarios', 'scenario_variants', 'scenario_choices', 'player_responses', 'category_mastery', 'assessments', 'badges']
-...
-ModuleNotFoundError: No module named 'asyncpg'
-```
-Exit code: `1`. (All 10 tables compiled cleanly to PostgreSQL DDL via `CreateTable(...compile(dialect=postgresql.dialect()))`, but creating the async PostgreSQL engine failed with `ModuleNotFoundError: No module named 'asyncpg'`.)
+### 5. PostgreSQL `asyncpg` DateTime Timezone, Config Env Overrides & Health/CORS ASGI Checks
+- `DATETIME_COLS: 8 [('participants', 'created_at', True, 'TIMESTAMP WITH TIME ZONE'), ('participants', 'consent_timestamp', True, 'TIMESTAMP WITH TIME ZONE'), ('game_sessions', 'started_at', True, 'TIMESTAMP WITH TIME ZONE'), ('game_sessions', 'ended_at', True, 'TIMESTAMP WITH TIME ZONE'), ('player_responses', 'timestamp', True, 'TIMESTAMP WITH TIME ZONE'), ('category_mastery', 'last_updated', True, 'TIMESTAMP WITH TIME ZONE'), ('assessments', 'completed_at', True, 'TIMESTAMP WITH TIME ZONE'), ('badges', 'awarded_at', True, 'TIMESTAMP WITH TIME ZONE')]`
+- `create_async_engine('postgresql+asyncpg://postgres:postgres@postgres:5432/cyber_scam_city')`: exited `0`, printed `<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x10d351250>`.
+- `insert(Participant).values(consent_given=True).compile(dialect=PGDialect_asyncpg())`:
+  `INSERT INTO participants (id, created_at, consent_given) VALUES ($1::VARCHAR, $2::TIMESTAMP WITH TIME ZONE, $3::BOOLEAN)`
+- `asyncpg/pgproto/codecs/datetime.pyx` `timestamptz_encode` runs `utc_dt = obj.astimezone(utc)` and `delta = utc_dt - pg_epoch_datetime_utc` (`datetime.datetime(2000, 1, 1, tzinfo=utc)`), compatible with `datetime.now(timezone.utc)`.
+- `app.config.Settings()` with `PROJECT_NAME='Custom API'`, `CORS_ORIGINS='https://a.com, https://b.com'`, `DATABASE_URL='postgresql+asyncpg://u:p@h/db'`, `ADMIN_API_KEY='secret'`:
+  `{'PROJECT_NAME': 'Custom API', 'VERSION': '1.0.0', 'API_V1_PREFIX': '/api/v1', 'DATABASE_URL': 'postgresql+asyncpg://u:p@h/db', 'ADMIN_API_KEY': 'secret', 'CORS_ORIGINS': ['https://a.com', 'https://b.com']}`.
+- ASGI `GET /api/v1/health` & `OPTIONS /api/v1/health` with `Origin: http://localhost:5173`: both returned `200` with `access-control-allow-origin: http://localhost:5173` and `access-control-allow-credentials: true`.
 
-### 6. Dependency, Alembic, & Docker CLI Checks
-- `backend/venv/bin/pip list`: confirms `aiosqlite 0.22.1`, `fastapi 0.165.0`, `pydantic 2.14.4`, `pytest 9.2.0`, `pytest-asyncio 1.5.0`, `SQLAlchemy 2.1.9`, `uvicorn 0.54.0`; **absent**: `asyncpg`, `psycopg`, `alembic`.
-- `grep -rn -i -E "alembic|postgres|asyncpg|psycopg|tanstack|react-query|zustand" backend/app backend/tests backend/requirements.txt backend/Dockerfile frontend/src frontend/package.json frontend/Dockerfile docker-compose.yml start.sh`: exited `1` (0 matches).
+### 6. Docker, Shell & Anti-Pattern Checks
+- `bash -n /Users/harshmehrotra/EPICS/start.sh`: exited `0`.
 - `which docker docker-compose`: exited `1` (`docker not found`, `docker-compose not found`).
-- `backend/venv/bin/uvicorn --version`: `Running uvicorn 0.54.0 with CPython 3.14.2 on Darwin` (exit `0`).
+- `grep -rnE "TODO|FIXME|XXX|HACK|PLACEHOLDER" backend/app backend/alembic frontend/src`: 0 stub markers (only match: UI copy `AGENT-XXXX` in `frontend/src/components/ConsentScreen.tsx:33`).
 
 ---
 
 ## Anti-Patterns Found
-- 🛑 **Blocker**: `backend/requirements.txt` omits PostgreSQL driver (`asyncpg`), `alembic`, and `pytest-asyncio`, breaking PostgreSQL `DATABASE_URL` engine initialization and clean container test runs.
-- 🛑 **Blocker**: `docker-compose.yml` omits a PostgreSQL database service (relying on a SQLite file bind-mount instead) and passes `PROJECT_NAME`/`CORS_ORIGINS` env vars ignored by `backend/app/config.py`.
-- 🛑 **Blocker**: `frontend/Dockerfile` uses default `nginx:alpine` config with port rewrite only (`sed -i 's/80/5173/g'`), providing no `/api` `proxy_pass` to `backend:8000` for `frontend/src/api/client.ts` (`API_BASE = '/api/v1'`).
-- ⚠️ **Warning**: `ROADMAP.md` Plan 1.2 and `SPEC.md` specify TanStack Query (and `SPEC.md` specifies Zustand), whereas `frontend/package.json` and `frontend/src/` omit both and manage API calls directly via `fetch` + React `useState`/`useEffect`.
-- ⚠️ **Warning**: Python 3.14 emits 11 `DeprecationWarning` messages for `datetime.utcnow()` across `backend/app/main.py`, `backend/app/models/__init__.py`, and `backend/app/services/adaptive_engine.py`.
+- ⚠️ **Warning**: `backend/` has no `.dockerignore`, so `backend/Dockerfile` `COPY . .` copies macOS `backend/venv/` and `backend/cyber_scam_city.db` into the Linux image context.
+- ⚠️ **Warning**: `ROADMAP.md` Plan 1.2 and `SPEC.md` mention `@tanstack/react-query` and `zustand`, while `frontend/package.json` omits both and manages state via `fetch` + React hooks.
 
 ## Human Verification Needed
-### 1. Docker Compose Multi-Container Stack Run
-**Test:** On a host with Docker & Docker Compose installed, run `docker compose up --build` after gap closure plans `1.4-PLAN.md` and `1.5-PLAN.md` are applied, then browse `http://localhost:5173` and verify `/api/v1/health` and `/api/v1/districts` return `200 OK` from the nginx-fronted stack backed by PostgreSQL.
-**Expected:** PostgreSQL container becomes healthy, Alembic applies schema migrations, backend seeds fixtures, and frontend loads districts/scenarios with zero 404/network errors.
+### 1. Docker Compose Full-Stack Smoke Test
+**Test:** On a host with Docker & Docker Compose installed, run `docker compose up --build` and inspect `http://localhost:5173`, `/api/v1/health`, and `POST /api/v1/auth/participant` against the live PostgreSQL 15 container.
+**Expected:** `postgres` passes healthcheck, `alembic upgrade head` creates all 10 tables in PostgreSQL with `TIMESTAMP WITH TIME ZONE`, `uvicorn` seeds fixtures, and `POST /api/v1/auth/participant` succeeds via `asyncpg`.
 **Why human:** `docker` and `docker-compose` are not installed on this verification environment.
 
 ---
 
 ## Gaps
-1. **PostgreSQL runtime driver & Alembic migrations missing** → Gap closure plan: `.gsd/phases/1/1.4-PLAN.md`
-2. **Docker Compose PostgreSQL service, env config wiring, and nginx `/api` proxy missing** → Gap closure plan: `.gsd/phases/1/1.5-PLAN.md`
+*None.*
 
 ## Verdict
-**FAIL (`gaps_found`) — 2/4 must-haves verified.**
-Backend FastAPI/SQLite setup and Frontend Vite/React/Tailwind build pass locally, but Phase 1 fails due to missing PostgreSQL runtime driver & Alembic setup (Check 3) and broken/incomplete Docker Compose + nginx API proxy + config env wiring (Check 4).
+**PASS (`passed`) — 4/4 must-haves verified.**
+All Phase 1 requirements and Plan 1.6 gap-closure fixes are empirically verified: FastAPI `/api/v1/health` + CORS + env config, React 18/Vite/Tailwind design tokens + clean production build, `DateTime(timezone=True)` across all 8 timestamp columns, substantive `0001_initial_schema_initial_schema.py` creating all 10 tables on fresh SQLite (`alembic upgrade head` + `alembic check` exit `0`) and PostgreSQL `--sql` (`TIMESTAMP WITH TIME ZONE`), `run_verification.py` (10/10), `pytest -v` (2/2), and Docker/Nginx/`start.sh` configurations.
