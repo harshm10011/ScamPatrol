@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Outer Shield Badge Shadow -->
+  <path d="M32 4L54 13V33C54 46.5 44.5 56.5 32 60C19.5 56.5 10 46.5 10 33V13L32 4Z" fill="#001833" />
+  
+  <!-- Outer Shield Body (Bright Gold Yellow) -->
+  <path d="M32 3L53 12V31.5C53 44.5 44 54.2 32 57.5C20 54.2 11 44.5 11 31.5V12L32 3Z" fill="#FFDB45" stroke="#002452" stroke-width="4" stroke-linejoin="round" />
+  
+  <!-- Inner Shield Contrast Inset (Dark Navy) -->
+  <path d="M32 9L46 15.5V29C46 38.5 39.5 46 32 48.5C24.5 46 18 38.5 18 29V15.5L32 9Z" fill="#002452" stroke="#002452" stroke-width="2" />
+  
+  <!-- Detective Fedora Hat (Comic Vector) -->
+  <path d="M22 23C24 18 30 16 32 16C34 16 40 18 42 23L44 26H20L22 23Z" fill="#FFDB45" />
+  <ellipse cx="32" cy="26" rx="15" ry="3.2" fill="#FFDB45" stroke="#FFDB45" stroke-width="1" />
+  <rect x="23" y="23.5" width="18" height="2.5" fill="#EF4444" />
+  
+  <!-- Star Detective Badge Inside Shield -->
+  <polygon points="32,30 34.5,35 40,35.5 36,39.5 37.5,45 32,42 26.5,45 28,39.5 24,35.5 29.5,35" fill="#FFDB45" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round" />
+  
+  <!-- Red Alert Siren / Spark Dot -->
+  <circle cx="48" cy="11" r="5" fill="#EF4444" stroke="#FFFFFF" stroke-width="2" />
+</svg>

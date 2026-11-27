@@ -1,275 +1,164 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { District } from '../types';
-import { ZoomIn, ZoomOut, RotateCcw, Shield, Navigation } from 'lucide-react';
+import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
+import { District, Scenario } from '../types';
+import {
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Shield,
+  Navigation,
+  Landmark,
+  ShoppingBag,
+  Briefcase,
+  Home,
+  Award,
+  Zap,
+  MapPin,
+  Play,
+  Pause,
+  FastForward,
+  Sparkles,
+  X,
+  ChevronRight,
+  AlertTriangle,
+} from 'lucide-react';
+import { ChunkManager, TILE_W, TILE_H } from './infiniteCity/ChunkManager';
+import { CityRenderer } from './infiniteCity/CityRenderer';
+import { BuildingSpec, Camera, MapChunk } from './infiniteCity/types';
 
 interface Props {
   districts: District[];
+  scenarios?: Scenario[];
   activeDistrict: District | null;
   onSelectDistrict: (district: District) => void;
+  onLaunchScenario?: (scen: Scenario) => void;
   recommendedCategory?: string;
-}
-
-interface Camera {
-  x: number;
-  y: number;
-  zoom: number;
 }
 
 export const IsometricCityCanvas: React.FC<Props> = ({
   districts,
+  scenarios = [],
   activeDistrict,
   onSelectDistrict,
+  onLaunchScenario,
   recommendedCategory,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
-  const [hoveredDistrict, setHoveredDistrict] = useState<District | null>(null);
+
+  // Infinite Chunk Manager Instance
+  const chunkManagerRef = useRef<ChunkManager>(new ChunkManager());
+  const chunkManager = chunkManagerRef.current;
+
+  // Infinite Camera State
+  const [camera, setCamera] = useState<Camera>({ x: 0, y: 40, zoom: 0.95 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [gameSpeed, setGameSpeed] = useState<1 | 2 | 0>(1);
 
-  // District anchor coordinates on 16x16 grid
-  const districtCenters: Record<string, { gx: number; gy: number; color: string; label: string }> = {
-    DIST_BANKING: { gx: 3, gy: 3, color: '#38BDF8', label: 'Banking District' },
-    DIST_SHOPPING: { gx: 12, gy: 3, color: '#20C997', label: 'Marketplace' },
-    DIST_EMPLOYMENT: { gx: 3, gy: 12, color: '#F5B942', label: 'Employment Hub' },
-    DIST_RESIDENTIAL: { gx: 12, gy: 12, color: '#F06464', label: 'Residential Palms' },
-    DIST_PUBLIC_INFO: { gx: 7.5, gy: 7.5, color: '#A78BFA', label: 'Cyber Safety HQ' },
-  };
+  // Building Selection & Hover State
+  const [hoveredBuilding, setHoveredBuilding] = useState<BuildingSpec | null>(null);
+  const [selectedBuilding, setSelectedBuilding] = useState<BuildingSpec | null>(null);
 
-  const toIso = (gx: number, gy: number, tileW = 64, tileH = 32) => {
-    return {
-      x: (gx - gy) * (tileW / 2),
-      y: (gx + gy) * (tileH / 2),
-    };
-  };
+  // Mayor Avatar Patrol State
+  const charSegmentRef = useRef(0);
+  const charProgressRef = useRef(0);
+  const charPauseRef = useRef(0);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  // Patrol waypoints in world tile coordinates
+  const patrolCircuit = useMemo(
+    () => [
+      { gx: 7, gy: 7 },
+      { gx: 14, gy: 7 },
+      { gx: 21, gy: 7 },
+      { gx: 21, gy: 14 },
+      { gx: 21, gy: 21 },
+      { gx: 14, gy: 21 },
+      { gx: 7, gy: 21 },
+      { gx: 7, gy: 14 },
+    ],
+    []
+  );
 
-    let animationFrameId: number;
-    let time = 0;
+  // Mission Beacons across the Metropolis
+  const missionBeacons = useMemo(
+    () => [
+      {
+        id: 'BEACON_BANK_L1',
+        gx: -9,
+        gy: -9,
+        level: 'LVL 1',
+        type: 'SMS SMISHING',
+        title: 'Fake Bank KYC Alert',
+        districtId: 'DIST_BANKING',
+        color: '#38BDF8',
+      },
+      {
+        id: 'BEACON_BANK_L2',
+        gx: -5,
+        gy: -11,
+        level: 'LVL 2',
+        type: 'VOICE CALL',
+        title: 'Urgent OTP Theft Call',
+        districtId: 'DIST_BANKING',
+        color: '#0284C7',
+      },
+      {
+        id: 'BEACON_QR_L3',
+        gx: 22,
+        gy: -9,
+        level: 'LVL 3',
+        type: 'REVERSE QR',
+        title: 'Marketplace Payment Trap',
+        districtId: 'DIST_SHOPPING',
+        color: '#10B981',
+      },
+      {
+        id: 'BEACON_JOB_L3',
+        gx: -9,
+        gy: 22,
+        level: 'LVL 3',
+        type: 'ESCROW TRAP',
+        title: 'Fake Job Task Offer',
+        districtId: 'DIST_EMPLOYMENT',
+        color: '#F59E0B',
+      },
+      {
+        id: 'BEACON_LOTTERY_L4',
+        gx: 22,
+        gy: 22,
+        level: 'LVL 4',
+        type: 'LOTTERY HOAX',
+        title: 'Senior Prize Lottery Call',
+        districtId: 'DIST_RESIDENTIAL',
+        color: '#EF4444',
+      },
+      {
+        id: 'BEACON_BOSS',
+        gx: 8,
+        gy: 8,
+        level: '👑 BOSS',
+        type: 'DIGITAL ARREST',
+        title: 'Fake CBI Digital Arrest',
+        districtId: 'DIST_PUBLIC_INFO',
+        color: '#8B5CF6',
+      },
+    ],
+    []
+  );
 
-    const render = () => {
-      time += 0.02;
-      const width = canvas.width;
-      const height = canvas.height;
+  // Screen to World Coordinate Conversion
+  const screenToWorld = useCallback(
+    (screenX: number, screenY: number, canvas: HTMLCanvasElement) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = screenX - rect.left;
+      const mouseY = screenY - rect.top;
+      const worldX = (mouseX - (canvas.width / 2 + camera.x)) / camera.zoom;
+      const worldY = (mouseY - (canvas.height * 0.35 + camera.y)) / camera.zoom;
+      return { worldX, worldY };
+    },
+    [camera]
+  );
 
-      ctx.clearRect(0, 0, width, height);
-
-      ctx.save();
-      // Center canvas + apply camera pan & zoom
-      ctx.translate(width / 2 + camera.x, height / 3 + camera.y);
-      ctx.scale(camera.zoom, camera.zoom);
-
-      const tileW = 64;
-      const tileH = 32;
-      const gridSize = 16;
-
-      // 1. Draw Isometric Ground Tiles
-      for (let x = 0; x < gridSize; x++) {
-        for (let y = 0; y < gridSize; y++) {
-          const pt = toIso(x, y, tileW, tileH);
-
-          // Road detection
-          const isRoad = x === 7 || x === 8 || y === 7 || y === 8;
-
-          ctx.beginPath();
-          ctx.moveTo(pt.x, pt.y);
-          ctx.lineTo(pt.x + tileW / 2, pt.y + tileH / 2);
-          ctx.lineTo(pt.x, pt.y + tileH);
-          ctx.lineTo(pt.x - tileW / 2, pt.y + tileH / 2);
-          ctx.closePath();
-
-          if (isRoad) {
-            ctx.fillStyle = '#172A3A';
-            ctx.fill();
-            ctx.strokeStyle = '#223B52';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            // Animated cyber road dashes
-            if ((x + y) % 3 === Math.floor(time * 3) % 3) {
-              ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-              ctx.stroke();
-            }
-          } else {
-            ctx.fillStyle = (x + y) % 2 === 0 ? '#0D1726' : '#111E30';
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(34, 59, 82, 0.4)';
-            ctx.lineWidth = 0.5;
-            ctx.stroke();
-          }
-        }
-      }
-
-      // 2. Autonomous Mini Cyber Vehicles along the roads
-      const carPos = (time * 1.5) % 16;
-      const car1 = toIso(carPos, 7.5, tileW, tileH);
-      ctx.beginPath();
-      ctx.arc(car1.x, car1.y + tileH / 2, 4, 0, Math.PI * 2);
-      ctx.fillStyle = '#20C997';
-      ctx.shadowColor = '#20C997';
-      ctx.shadowBlur = 8;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      const car2 = toIso(7.5, 16 - carPos, tileW, tileH);
-      ctx.beginPath();
-      ctx.arc(car2.x, car2.y + tileH / 2, 4, 0, Math.PI * 2);
-      ctx.fillStyle = '#38BDF8';
-      ctx.shadowColor = '#38BDF8';
-      ctx.shadowBlur = 8;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // 3. Render 5 Distinct Districts with 3D Isometric Buildings
-      districts.forEach((dist) => {
-        const anchor = districtCenters[dist.id] || { gx: 8, gy: 8, color: '#38BDF8', label: dist.name };
-        const base = toIso(anchor.gx, anchor.gy, tileW, tileH);
-        const isHovered = hoveredDistrict?.id === dist.id;
-        const isActive = activeDistrict?.id === dist.id;
-        const isRecommended = dist.threat_category === recommendedCategory;
-
-        // Ground highlight zone
-        ctx.beginPath();
-        ctx.ellipse(base.x, base.y + 20, 70, 35, 0, 0, Math.PI * 2);
-        ctx.fillStyle = isRecommended
-          ? 'rgba(245, 185, 66, 0.25)'
-          : isHovered
-          ? 'rgba(56, 189, 248, 0.25)'
-          : 'rgba(23, 42, 58, 0.5)';
-        ctx.fill();
-        ctx.strokeStyle = isRecommended ? '#F5B942' : anchor.color;
-        ctx.lineWidth = isHovered || isRecommended ? 2.5 : 1;
-        ctx.stroke();
-
-        // 3D Building Blocks
-        const bHeight = isHovered ? 65 : 55;
-        const bWidth = 44;
-
-        // Left face
-        ctx.beginPath();
-        ctx.moveTo(base.x - bWidth / 2, base.y);
-        ctx.lineTo(base.x, base.y + tileH / 2);
-        ctx.lineTo(base.x, base.y + tileH / 2 - bHeight);
-        ctx.lineTo(base.x - bWidth / 2, base.y - bHeight);
-        ctx.closePath();
-        ctx.fillStyle = '#172A3A';
-        ctx.fill();
-        ctx.strokeStyle = anchor.color;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Right face
-        ctx.beginPath();
-        ctx.moveTo(base.x, base.y + tileH / 2);
-        ctx.lineTo(base.x + bWidth / 2, base.y);
-        ctx.lineTo(base.x + bWidth / 2, base.y - bHeight);
-        ctx.lineTo(base.x, base.y + tileH / 2 - bHeight);
-        ctx.closePath();
-        ctx.fillStyle = '#1E354A';
-        ctx.fill();
-        ctx.strokeStyle = anchor.color;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Top Roof
-        ctx.beginPath();
-        ctx.moveTo(base.x, base.y + tileH / 2 - bHeight);
-        ctx.lineTo(base.x + bWidth / 2, base.y - bHeight);
-        ctx.lineTo(base.x, base.y - bHeight - tileH / 2);
-        ctx.lineTo(base.x - bWidth / 2, base.y - bHeight);
-        ctx.closePath();
-        ctx.fillStyle = isHovered ? anchor.color : '#25425D';
-        ctx.fill();
-        ctx.strokeStyle = '#38BDF8';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Glowing Window Lines
-        ctx.fillStyle = anchor.color;
-        for (let row = 1; row <= 3; row++) {
-          const wy = base.y - bHeight + row * 12;
-          ctx.fillRect(base.x - 16, wy, 4, 3);
-          ctx.fillRect(base.x + 8, wy + 4, 4, 3);
-        }
-
-        // Floating Animated Badge / Hologram above roof
-        const pulseY = Math.sin(time * 3 + anchor.gx) * 6;
-        const badgeY = base.y - bHeight - 32 + pulseY;
-
-        ctx.save();
-        ctx.translate(base.x, badgeY);
-
-        // Holographic beacon diamond
-        ctx.beginPath();
-        ctx.moveTo(0, -10);
-        ctx.lineTo(10, 0);
-        ctx.lineTo(0, 10);
-        ctx.lineTo(-10, 0);
-        ctx.closePath();
-        ctx.fillStyle = anchor.color;
-        ctx.shadowColor = anchor.color;
-        ctx.shadowBlur = isHovered || isRecommended ? 18 : 8;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        // Label pill
-        ctx.font = 'bold 12px Inter, sans-serif';
-        const labelText = anchor.label;
-        const textWidth = ctx.measureText(labelText).width;
-        ctx.fillStyle = 'rgba(16, 26, 43, 0.9)';
-        ctx.beginPath();
-        ctx.roundRect(-textWidth / 2 - 8, 14, textWidth + 16, 22, 6);
-        ctx.fill();
-        ctx.strokeStyle = isRecommended ? '#F5B942' : anchor.color;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.fillStyle = '#F4F7FA';
-        ctx.textAlign = 'center';
-        ctx.fillText(labelText, 0, 29);
-
-        // Recommended Tag
-        if (isRecommended) {
-          ctx.font = 'bold 10px Inter, sans-serif';
-          ctx.fillStyle = '#F5B942';
-          ctx.fillText('⚡ RECOMMENDED MISSION', 0, 48);
-        }
-
-        ctx.restore();
-      });
-
-      ctx.restore();
-
-      animationFrameId = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, [camera, districts, hoveredDistrict, activeDistrict, recommendedCategory]);
-
-  // Handle Canvas Resize
-  useEffect(() => {
-    const handleResize = () => {
-      const canvas = canvasRef.current;
-      if (canvas && canvas.parentElement) {
-        canvas.width = canvas.parentElement.clientWidth;
-        canvas.height = canvas.parentElement.clientHeight || 560;
-      }
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // Mouse & Touch Controls
+  // Mouse drag handlers
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     setIsDragging(true);
     setDragStart({ x: e.clientX - camera.x, y: e.clientY - camera.y });
@@ -282,106 +171,582 @@ export const IsometricCityCanvas: React.FC<Props> = ({
         x: e.clientX - dragStart.x,
         y: e.clientY - dragStart.y,
       }));
+      return;
     }
 
-    // Hit Testing for Districts
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
 
-    const width = canvas.width;
-    const height = canvas.height;
-    const worldX = (mouseX - (width / 2 + camera.x)) / camera.zoom;
-    const worldY = (mouseY - (height / 3 + camera.y)) / camera.zoom;
+    const { worldX, worldY } = screenToWorld(e.clientX, e.clientY, canvas);
+    const visibleChunks = chunkManager.getVisibleChunks(camera, canvas.width, canvas.height);
 
-    let found: District | null = null;
-    districts.forEach((dist) => {
-      const anchor = districtCenters[dist.id] || { gx: 8, gy: 8 };
-      const base = toIso(anchor.gx, anchor.gy, 64, 32);
-      const dx = worldX - base.x;
-      const dy = worldY - (base.y - 30);
-      if (Math.sqrt(dx * dx + dy * dy) < 60) {
-        found = dist;
+    let found: BuildingSpec | null = null;
+    for (const chunk of visibleChunks) {
+      for (const b of chunk.buildings) {
+        const bPos = ChunkManager.toIso(
+          b.gridPos.gx + b.size.w / 2,
+          b.gridPos.gy + b.size.h / 2
+        );
+        const dx = worldX - bPos.x;
+        const dy = worldY - (bPos.y - b.height / 2);
+        const hitRadius = Math.max(35, b.size.w * 18);
+        if (Math.sqrt(dx * dx + dy * dy) < hitRadius) {
+          found = b;
+          break;
+        }
       }
-    });
-
-    setHoveredDistrict(found);
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  const handleClick = () => {
-    if (hoveredDistrict) {
-      onSelectDistrict(hoveredDistrict);
+      if (found) break;
     }
+
+    setHoveredBuilding(found);
+  };
+
+  const handleMouseUp = () => setIsDragging(false);
+
+  const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const { worldX, worldY } = screenToWorld(e.clientX, e.clientY, canvas);
+    const visibleChunks = chunkManager.getVisibleChunks(camera, canvas.width, canvas.height);
+
+    let clickedBuilding: BuildingSpec | null = null;
+    for (const chunk of visibleChunks) {
+      for (const b of chunk.buildings) {
+        const bPos = ChunkManager.toIso(
+          b.gridPos.gx + b.size.w / 2,
+          b.gridPos.gy + b.size.h / 2
+        );
+        const dx = worldX - bPos.x;
+        const dy = worldY - (bPos.y - b.height / 2);
+        const hitRadius = Math.max(38, b.size.w * 20);
+        if (Math.sqrt(dx * dx + dy * dy) < hitRadius) {
+          clickedBuilding = b;
+          break;
+        }
+      }
+      if (clickedBuilding) break;
+    }
+
+    if (clickedBuilding) {
+      setSelectedBuilding(clickedBuilding);
+      chunkManager.markBuildingDiscovered(clickedBuilding.id);
+
+      const matchingDist = districts.find((d) => d.id === clickedBuilding?.districtId);
+      if (matchingDist) {
+        onSelectDistrict(matchingDist);
+      }
+    }
+  };
+
+  // Keyboard navigation for infinite exploration
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const step = 60 / camera.zoom;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        setCamera((prev) => ({ ...prev, y: prev.y + step }));
+      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        setCamera((prev) => ({ ...prev, y: prev.y - step }));
+      } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        setCamera((prev) => ({ ...prev, x: prev.x + step }));
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        setCamera((prev) => ({ ...prev, x: prev.x - step }));
+      } else if (e.key === '+' || e.key === '=') {
+        setCamera((prev) => ({ ...prev, zoom: Math.min(2.2, prev.zoom + 0.15) }));
+      } else if (e.key === '-' || e.key === '_') {
+        setCamera((prev) => ({ ...prev, zoom: Math.max(0.35, prev.zoom - 0.15) }));
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [camera.zoom]);
+
+  // Main High-Performance Infinite Render Loop
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animId: number;
+    let time = 0;
+
+    const render = () => {
+      const speedMult = gameSpeed === 0 ? 0 : gameSpeed;
+      time += 0.025 * speedMult;
+
+      const width = canvas.width;
+      const height = canvas.height;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Sky & Sun Atmospheric Backdrop
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+      skyGrad.addColorStop(0, '#93C5FD');
+      skyGrad.addColorStop(1, '#DBEAFE');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Camera Viewport Transformation
+      ctx.save();
+      ctx.translate(width / 2 + camera.x, height * 0.35 + camera.y);
+      ctx.scale(camera.zoom, camera.zoom);
+
+      // 3. Retrieve Viewport-Culled Visible Chunks
+      const visibleChunks = chunkManager.getVisibleChunks(camera, width, height);
+
+      // 4. Render Ground Tiles across Visible Chunks
+      for (const chunk of visibleChunks) {
+        const origin = ChunkManager.chunkToTileOrigin(chunk.cx, chunk.cy);
+
+        for (let lx = 0; lx < chunk.tiles.length; lx++) {
+          for (let ly = 0; ly < chunk.tiles[lx].length; ly++) {
+            const gx = origin.gx + lx;
+            const gy = origin.gy + ly;
+            const tile = chunk.tiles[lx][ly];
+            const pt = ChunkManager.toIso(gx, gy);
+
+            ctx.beginPath();
+            ctx.moveTo(pt.x, pt.y);
+            ctx.lineTo(pt.x + TILE_W / 2, pt.y + TILE_H / 2);
+            ctx.lineTo(pt.x, pt.y + TILE_H);
+            ctx.lineTo(pt.x - TILE_W / 2, pt.y + TILE_H / 2);
+            ctx.closePath();
+
+            if (tile === 'CANAL') {
+              ctx.fillStyle = '#38BDF8';
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            } else if (tile === 'ROAD') {
+              ctx.fillStyle = '#64748B';
+              ctx.fill();
+              ctx.strokeStyle = '#475569';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            } else if (tile === 'PARK_GRASS' || tile === 'CHERRY_GARDEN') {
+              ctx.fillStyle = tile === 'CHERRY_GARDEN' ? '#FBCFE8' : '#86EFAC';
+              ctx.fill();
+              ctx.strokeStyle = '#4ADE80';
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = (gx + gy) % 2 === 0 ? '#E2E8F0' : '#CBD5E1';
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Render Chunk Environmental Props (Fountains, Statues, Streetlights, Trees)
+        for (const f of chunk.fountains) {
+          const pt = ChunkManager.toIso(f.gx, f.gy);
+          CityRenderer.drawFountain(ctx, pt.x, pt.y, time);
+        }
+
+        for (const s of chunk.statues) {
+          const pt = ChunkManager.toIso(s.gx, s.gy);
+          CityRenderer.drawLionStatue(ctx, pt.x, pt.y);
+        }
+
+        for (const sl of chunk.streetLights) {
+          const pt = ChunkManager.toIso(sl.gx, sl.gy);
+          CityRenderer.drawStreetLight(ctx, pt.x, pt.y);
+        }
+
+        for (const t of chunk.trees) {
+          const pt = ChunkManager.toIso(t.gx, t.gy);
+          CityRenderer.drawTree(ctx, pt.x, pt.y, t.isBlossom, time);
+        }
+      }
+
+      // 5. Render Animated Traffic & Pedestrians on Roads
+      for (let i = 0; i < 4; i++) {
+        const carOffset = (time * (16 + i * 4)) % 32;
+        const pt1 = ChunkManager.toIso(7, -8 + carOffset);
+        CityRenderer.drawMiniCar(ctx, pt1.x, pt1.y, i % 2 === 0 ? '#EF4444' : '#F59E0B', 'y');
+
+        const pt2 = ChunkManager.toIso(-8 + carOffset, 21);
+        CityRenderer.drawMiniCar(ctx, pt2.x, pt2.y, i % 2 === 0 ? '#3B82F6' : '#10B981', 'x');
+      }
+
+      // 6. Render Buildings across Visible Chunks
+      for (const chunk of visibleChunks) {
+        for (const b of chunk.buildings) {
+          const pt = ChunkManager.toIso(
+            b.gridPos.gx + b.size.w / 2,
+            b.gridPos.gy + b.size.h / 2
+          );
+
+          if (b.districtId === 'DIST_BANKING') {
+            CityRenderer.drawApexBank(ctx, pt.x, pt.y);
+          } else if (b.districtId === 'DIST_SHOPPING') {
+            if (b.id.includes('CASTLE')) {
+              CityRenderer.drawFairytaleCastle(ctx, pt.x, pt.y);
+            } else if (b.id.includes('PAGODA')) {
+              CityRenderer.drawPagodaTemple(ctx, pt.x, pt.y);
+            } else {
+              CityRenderer.drawBazaarMarketplace(ctx, pt.x, pt.y);
+            }
+          } else if (b.districtId === 'DIST_PUBLIC_INFO') {
+            CityRenderer.drawCyberObservationHQ(ctx, pt.x, pt.y, time);
+          } else if (b.districtId === 'DIST_EMPLOYMENT') {
+            CityRenderer.drawCorporateTower(ctx, pt.x, pt.y, b.height);
+          } else if (b.districtId === 'DIST_RESIDENTIAL') {
+            CityRenderer.drawTownhouses(ctx, pt.x, pt.y);
+          } else {
+            // General Procedural Landmark
+            CityRenderer.drawCorporateTower(ctx, pt.x, pt.y, b.height);
+          }
+
+          // Building Highlight & Floating Threat Beacon
+          const isSelected = selectedBuilding?.id === b.id;
+          const isHovered = hoveredBuilding?.id === b.id;
+          CityRenderer.drawBuildingHighlight(ctx, b, isSelected, isHovered, time);
+        }
+      }
+
+      // 7. Render Walking Mayor / Detective Avatar on Patrol
+      if (charPauseRef.current > 0) {
+        charPauseRef.current -= 1;
+      } else {
+        charProgressRef.current += 0.007 * speedMult;
+        if (charProgressRef.current >= 1) {
+          charProgressRef.current = 0;
+          charSegmentRef.current = (charSegmentRef.current + 1) % patrolCircuit.length;
+          charPauseRef.current = 60;
+        }
+      }
+
+      const fromWp = patrolCircuit[charSegmentRef.current];
+      const toWp = patrolCircuit[(charSegmentRef.current + 1) % patrolCircuit.length];
+      const p = charProgressRef.current;
+      const easedP = p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
+      const charGx = fromWp.gx + (toWp.gx - fromWp.gx) * easedP;
+      const charGy = fromWp.gy + (toWp.gy - fromWp.gy) * easedP;
+      const charBase = ChunkManager.toIso(charGx, charGy);
+      const isPaused = charPauseRef.current > 0;
+
+      CityRenderer.drawPlayerMayorAvatar(ctx, charBase.x, charBase.y, time, isPaused);
+
+      ctx.restore();
+
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+
+    return () => cancelAnimationFrame(animId);
+  }, [camera, gameSpeed, hoveredBuilding, selectedBuilding, patrolCircuit, chunkManager]);
+
+  // Camera pan to district helper
+  const panToDistrict = (cat: 'BANKING' | 'SHOPPING' | 'EMPLOYMENT' | 'RESIDENTIAL' | 'CIVIC') => {
+    if (cat === 'BANKING') setCamera({ x: 380, y: 160, zoom: 0.95 });
+    else if (cat === 'SHOPPING') setCamera({ x: -380, y: 160, zoom: 0.95 });
+    else if (cat === 'EMPLOYMENT') setCamera({ x: 380, y: -160, zoom: 0.95 });
+    else if (cat === 'RESIDENTIAL') setCamera({ x: -380, y: -160, zoom: 0.95 });
+    else if (cat === 'CIVIC') setCamera({ x: 0, y: 40, zoom: 0.95 });
   };
 
   return (
-    <div className="relative w-full h-[580px] bg-[#101A2B] rounded-2xl overflow-hidden border border-sky-500/20 shadow-2xl select-none">
-      <canvas
-        ref={canvasRef}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onClick={handleClick}
-        className={`w-full h-full block ${isDragging ? 'cursor-grabbing' : hoveredDistrict ? 'cursor-pointer' : 'cursor-grab'}`}
-      />
+    <div className="w-full space-y-4 select-none">
+      {/* Expansive Infinite Pocket City Canvas Frame */}
+      <div className="relative w-full h-[760px] bg-[#93C5FD] rounded-3xl overflow-hidden border-4 border-[#002452] shadow-[10px_10px_0_#002452]">
+        <canvas
+          ref={canvasRef}
+          width={1300}
+          height={760}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onClick={handleClick}
+          className={`w-full h-full block ${isDragging ? 'cursor-grabbing' : hoveredBuilding ? 'cursor-pointer' : 'cursor-grab'}`}
+        />
 
-      {/* Floating Canvas Camera Controls */}
-      <div className="absolute bottom-5 right-5 flex flex-col gap-2 z-10">
-        <button
-          onClick={() => setCamera((prev) => ({ ...prev, zoom: Math.min(1.8, prev.zoom + 0.15) }))}
-          className="p-2.5 bg-slate-850/90 border border-sky-500/30 rounded-xl text-sky-400 hover:text-white hover:bg-slate-700 transition"
-          title="Zoom In"
-        >
-          <ZoomIn className="w-5 h-5" />
-        </button>
-        <button
-          onClick={() => setCamera((prev) => ({ ...prev, zoom: Math.max(0.6, prev.zoom - 0.15) }))}
-          className="p-2.5 bg-slate-850/90 border border-sky-500/30 rounded-xl text-sky-400 hover:text-white hover:bg-slate-700 transition"
-          title="Zoom Out"
-        >
-          <ZoomOut className="w-5 h-5" />
-        </button>
-        <button
-          onClick={() => setCamera({ x: 0, y: 0, zoom: 1 })}
-          className="p-2.5 bg-slate-850/90 border border-sky-500/30 rounded-xl text-sky-400 hover:text-white hover:bg-slate-700 transition"
-          title="Reset View"
-        >
-          <RotateCcw className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Quick Legend / Explorer Guide */}
-      <div className="absolute top-4 left-4 z-10 bg-slate-850/85 backdrop-blur-md border border-sky-500/25 px-4 py-2.5 rounded-xl flex items-center gap-3">
-        <Navigation className="w-4 h-4 text-cyber-teal animate-pulse" />
-        <span className="text-xs font-medium text-slate-300">
-          Click any district beacon to investigate simulated scams
-        </span>
-      </div>
-
-      {/* Hover Information Banner */}
-      {hoveredDistrict && (
-        <div className="absolute bottom-5 left-5 z-10 max-w-sm bg-slate-900/95 backdrop-blur-lg border border-sky-400/40 p-4 rounded-2xl shadow-cyber-card animate-in fade-in slide-in-from-bottom-2">
-          <div className="flex items-center gap-2 mb-1">
-            <Shield className="w-4 h-4 text-cyber-teal" />
-            <h4 className="font-bold text-sm text-white">{hoveredDistrict.name}</h4>
+        {/* TOP-LEFT POCKET CITY HUD: LEVEL & SLAYER BADGE */}
+        <div className="absolute top-4 left-4 z-20 flex items-center gap-3 bg-[#002452] border-3 border-[#FFDB45] rounded-3xl p-3 shadow-[4px_4px_0_rgba(0,0,0,0.3)]">
+          <div className="w-12 h-12 rounded-2xl bg-[#FFDB45] border-2 border-[#002452] flex flex-col items-center justify-center font-black text-[#002452] shadow-[2px_2px_0_#002452]">
+            <span className="text-[9px] uppercase tracking-tighter">LEVEL</span>
+            <span className="text-xl leading-none">100</span>
           </div>
-          <p className="text-xs text-slate-300 line-clamp-2 mb-2">{hoveredDistrict.description}</p>
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-cyber-blue uppercase tracking-wider">
-              {hoveredDistrict.threat_category.replace('_', ' ')}
-            </span>
-            <span className="text-xs font-bold text-cyber-teal flex items-center gap-1">
-              Explore District &rarr;
-            </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-black text-white uppercase tracking-wide">
+                Pocket City • Cyber Defense
+              </span>
+              <span className="text-[10px] font-black bg-[#E8572A] text-white px-2 py-0.5 rounded-full uppercase">
+                Infinite World
+              </span>
+            </div>
+            {/* Progress XP Bar */}
+            <div className="w-48 h-2.5 bg-white/20 border border-white/40 rounded-full overflow-hidden mt-1 p-0.5">
+              <div className="h-full bg-[#FFDB45] rounded-full w-[82%]" />
+            </div>
           </div>
         </div>
-      )}
+
+        {/* TOP-RIGHT POCKET CITY STATUS METRICS */}
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2.5 flex-wrap">
+          {/* Funds / XP */}
+          <div className="bg-[#002452]/90 backdrop-blur-md border-2 border-[#FFDB45] px-3.5 py-1.5 rounded-2xl text-xs font-black text-[#FFDB45] flex items-center gap-1.5 shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
+            <span>💰</span>
+            <span>$1,000.0 XP</span>
+          </div>
+
+          {/* Population Protected */}
+          <div className="bg-[#002452]/90 backdrop-blur-md border-2 border-white/40 px-3.5 py-1.5 rounded-2xl text-xs font-black text-white flex items-center gap-1.5 shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
+            <span>👥</span>
+            <span>32,900 Protected</span>
+          </div>
+
+          {/* Speed Controls */}
+          <div className="flex items-center bg-[#002452]/90 border-2 border-[#FFDB45] rounded-2xl p-1 shadow-[2px_2px_0_rgba(0,0,0,0.3)]">
+            <button
+              onClick={() => setGameSpeed(0)}
+              className={`p-1.5 rounded-xl transition ${gameSpeed === 0 ? 'bg-[#FFDB45] text-[#002452]' : 'text-white hover:bg-white/10'}`}
+              title="Pause"
+            >
+              <Pause className="w-3.5 h-3.5 fill-current" />
+            </button>
+            <button
+              onClick={() => setGameSpeed(1)}
+              className={`p-1.5 rounded-xl transition ${gameSpeed === 1 ? 'bg-[#FFDB45] text-[#002452]' : 'text-white hover:bg-white/10'}`}
+              title="Normal Speed"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+            </button>
+            <button
+              onClick={() => setGameSpeed(2)}
+              className={`p-1.5 rounded-xl transition ${gameSpeed === 2 ? 'bg-[#FFDB45] text-[#002452]' : 'text-white hover:bg-white/10'}`}
+              title="Fast Forward"
+            >
+              <FastForward className="w-3.5 h-3.5 fill-current" />
+            </button>
+          </div>
+
+          {/* Zoom Controls */}
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setCamera((prev) => ({ ...prev, zoom: Math.min(2.2, prev.zoom + 0.15) }))}
+              className="p-2 bg-white border-2 border-[#002452] rounded-xl text-[#002452] hover:bg-[#FFDB45] shadow-[2px_2px_0_#002452] font-black"
+              title="Zoom In (+)"
+            >
+              <ZoomIn className="w-4 h-4 stroke-[2.5]" />
+            </button>
+            <button
+              onClick={() => setCamera((prev) => ({ ...prev, zoom: Math.max(0.35, prev.zoom - 0.15) }))}
+              className="p-2 bg-white border-2 border-[#002452] rounded-xl text-[#002452] hover:bg-[#FFDB45] shadow-[2px_2px_0_#002452] font-black"
+              title="Zoom Out (-)"
+            >
+              <ZoomOut className="w-4 h-4 stroke-[2.5]" />
+            </button>
+            <button
+              onClick={() => setCamera({ x: 0, y: 40, zoom: 0.95 })}
+              className="p-2 bg-white border-2 border-[#002452] rounded-xl text-[#002452] hover:bg-[#FFDB45] shadow-[2px_2px_0_#002452] font-black"
+              title="Reset View"
+            >
+              <RotateCcw className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          </div>
+        </div>
+
+        {/* CONTEXTUAL SLIDE-UP BUILDING INSPECTION PANEL */}
+        {selectedBuilding && (
+          <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-2xl bg-white border-4 border-[#002452] shadow-[10px_10px_0_#002452] rounded-3xl p-5 animate-in fade-in slide-in-from-bottom-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1.5 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xl">
+                    {selectedBuilding.category === 'BANKING'
+                      ? '🏛️'
+                      : selectedBuilding.category === 'SHOPPING'
+                      ? '🛍️'
+                      : selectedBuilding.category === 'EMPLOYMENT'
+                      ? '💼'
+                      : selectedBuilding.category === 'RESIDENTIAL'
+                      ? '🏡'
+                      : '🛡️'}
+                  </span>
+                  <span className="text-base font-black text-[#002452] uppercase">
+                    {selectedBuilding.name}
+                  </span>
+                  <span
+                    className={`text-[10px] font-black px-2.5 py-0.5 rounded-full text-white uppercase ${
+                      selectedBuilding.threatLevel === 'BOSS'
+                        ? 'bg-purple-600'
+                        : selectedBuilding.threatLevel === 'ADVANCED'
+                        ? 'bg-red-500'
+                        : selectedBuilding.threatLevel === 'INTERMEDIATE'
+                        ? 'bg-amber-500'
+                        : 'bg-sky-500'
+                    }`}
+                  >
+                    {selectedBuilding.threatLevel}
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-[#002452]/75 leading-relaxed">
+                  {selectedBuilding.role}
+                </p>
+
+                {selectedBuilding.hasMission && selectedBuilding.missionTitle && (
+                  <div className="flex items-center gap-2 bg-[#FFF9ED] border-2 border-[#002452] rounded-2xl p-2.5 mt-2">
+                    <AlertTriangle className="w-4 h-4 text-[#E8572A] shrink-0" />
+                    <div>
+                      <div className="text-[10px] font-black uppercase text-[#E8572A]">
+                        Active Incident • {selectedBuilding.missionType}
+                      </div>
+                      <div className="text-xs font-black text-[#002452]">
+                        {selectedBuilding.missionTitle}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <button
+                onClick={() => setSelectedBuilding(null)}
+                className="w-8 h-8 rounded-full bg-[#002452] text-white flex items-center justify-center font-black hover:bg-[#E8572A] transition cursor-pointer"
+                title="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 pt-3 border-t-2 border-slate-200 flex items-center justify-between gap-4">
+              <span className="text-[11px] font-bold text-[#002452]/60">
+                Discovered in ScamPatrol grid
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const dist = districts.find((d) => d.id === selectedBuilding.districtId);
+                  if (dist) onSelectDistrict(dist);
+                }}
+                className="px-5 py-2.5 rounded-full bg-[#002452] hover:bg-[#FFDB45] text-[#FFDB45] hover:text-[#002452] font-black text-xs uppercase tracking-wide border-2 border-[#002452] shadow-[3px_3px_0_#002452] flex items-center gap-2 cursor-pointer transition"
+              >
+                <span>Investigate Incident</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* BOTTOM POCKET CITY TOOLBAR */}
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-5xl bg-white/95 backdrop-blur-md border-4 border-[#002452] rounded-3xl p-3 shadow-[8px_8px_0_#002452] flex items-center justify-between gap-4 flex-wrap">
+          {/* Left Mayor TAB */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFDB45] border-2 border-[#002452] rounded-2xl shadow-[2px_2px_0_#002452]">
+              <span className="text-xl">🎩</span>
+              <div>
+                <div className="text-[9px] font-black uppercase text-[#002452]/70">TAB</div>
+                <div className="text-xs font-black uppercase text-[#002452]">Mayor</div>
+              </div>
+            </div>
+
+            {/* Quick Action Tabs */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => panToDistrict('CIVIC')}
+                className="px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-[#FFDB45] text-[#002452] text-xs font-black uppercase border-2 border-[#002452] flex items-center gap-1 shadow-[1px_1px_0_#002452] transition cursor-pointer"
+              >
+                <span>📋</span>
+                <span>Stats</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => panToDistrict('BANKING')}
+                className="px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-[#FFDB45] text-[#002452] text-xs font-black uppercase border-2 border-[#002452] flex items-center gap-1 shadow-[1px_1px_0_#002452] transition cursor-pointer"
+              >
+                <span>📜</span>
+                <span>Quests</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => panToDistrict('SHOPPING')}
+                className="px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-[#FFDB45] text-[#002452] text-xs font-black uppercase border-2 border-[#002452] flex items-center gap-1 shadow-[1px_1px_0_#002452] transition cursor-pointer"
+              >
+                <span>🎖️</span>
+                <span>Events</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Construction / Category Inspector Tabs */}
+          <div className="flex items-center gap-2">
+            {[
+              { label: 'Roads', icon: '🛣️', cat: 'CIVIC' as const },
+              { label: 'Banking', icon: '🏛️', cat: 'BANKING' as const },
+              { label: 'Bazaar', icon: '🛍️', cat: 'SHOPPING' as const },
+              { label: 'Offices', icon: '💼', cat: 'EMPLOYMENT' as const },
+              { label: 'Homes', icon: '🏡', cat: 'RESIDENTIAL' as const },
+              { label: 'Boss Spire', icon: '👑', cat: 'CIVIC' as const },
+            ].map((btn) => (
+              <button
+                key={btn.label}
+                type="button"
+                onClick={() => panToDistrict(btn.cat)}
+                className="px-3 py-1.5 rounded-2xl bg-white hover:bg-[#FFDB45] text-[#002452] text-xs font-black uppercase border-2 border-[#002452] flex items-center gap-1 shadow-[2px_2px_0_#002452] transition cursor-pointer"
+              >
+                <span>{btn.icon}</span>
+                <span className="hidden sm:inline">{btn.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Multilevel Mission Beacons Quick Select Strip */}
+      <div className="bg-white border-4 border-[#002452] rounded-3xl p-4 shadow-[6px_6px_0_#002452]">
+        <div className="flex items-center justify-between mb-3 px-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xl">🎯</span>
+            <span className="text-xs font-black text-[#002452] uppercase tracking-wider">
+              Metropolis Threat Missions & Levels
+            </span>
+          </div>
+          <span className="text-[11px] font-bold text-[#002452]/70">
+            Click any beacon above or button below to jump camera and investigate simulated cyber threats
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {missionBeacons.map((b) => {
+            const dist = districts.find((d) => d.id === b.districtId);
+            return (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => {
+                  const pt = ChunkManager.toIso(b.gx, b.gy);
+                  setCamera({
+                    x: -pt.x * 0.95,
+                    y: -pt.y * 0.95 + 100,
+                    zoom: 1.1,
+                  });
+                  if (dist) onSelectDistrict(dist);
+                }}
+                className="p-3 rounded-2xl border-3 border-[#002452] bg-white hover:bg-[#FFDB45] shadow-[3px_3px_0_#002452] transition text-left space-y-1 cursor-pointer"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className="text-[10px] font-black px-2 py-0.5 rounded-full text-white"
+                    style={{ backgroundColor: b.color }}
+                  >
+                    {b.level}
+                  </span>
+                  <span className="text-[10px] font-black text-[#002452] uppercase">{b.type}</span>
+                </div>
+                <div className="text-xs font-black text-[#002452] truncate uppercase">{b.title}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 };

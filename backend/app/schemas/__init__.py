@@ -11,6 +11,32 @@ class ParticipantResponse(BaseSchema):
     id: str
     created_at: datetime
     consent_given: bool
+    name: str | None = None
+    email: str | None = None
+    avatar: str | None = "DETECTIVE"
+
+class SignUpRequest(BaseSchema):
+    name: str
+    email: str
+    password: str
+    avatar: str = "DETECTIVE"
+
+class ProfileUpdateRequest(BaseSchema):
+    name: str | None = None
+    avatar: str | None = None
+
+class LoginRequest(BaseSchema):
+    email: str
+    password: str
+
+class AdminLoginRequest(BaseSchema):
+    username: str
+    password: str
+
+class AuthResponse(BaseSchema):
+    participant: ParticipantResponse
+    session: "SessionResponse"
+    token: str
 
 class SessionCreate(BaseSchema):
     participant_id: str

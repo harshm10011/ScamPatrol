@@ -1,0 +1,8 @@
+name: updated_city
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+main: "CyberScamCityMap"
+push:
+  projectId: 2073289
+  fileId: 2755788

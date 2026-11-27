@@ -1,6 +1,6 @@
 import React from 'react';
 import { District, Scenario } from '../types';
-import { X, ShieldAlert, Play, Building2, AlertTriangle, ArrowRight } from 'lucide-react';
+import { X, ShieldAlert, Play, Building2 } from 'lucide-react';
 
 interface Props {
   district: District;
@@ -18,65 +18,66 @@ export const DistrictModal: React.FC<Props> = ({
   const matchingScenarios = scenarios.filter((s) => s.district_id === district.id);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-      <div className="relative max-w-2xl w-full bg-slate-900 border border-sky-500/30 rounded-3xl shadow-2xl p-6 md:p-8 overflow-hidden">
-        {/* Background glow */}
-        <div
-          className="absolute -top-24 -right-24 w-60 h-60 rounded-full blur-3xl opacity-20 pointer-events-none"
-          style={{ backgroundColor: district.primary_color }}
-        />
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm select-none">
+      <div className="relative max-w-2xl w-full bg-white border-4 border-[#002452] rounded-3xl shadow-[10px_10px_0_#002452] text-[#002452] p-6 md:p-8 overflow-hidden max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-white bg-slate-800/80 hover:bg-slate-700 transition"
+          className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white hover:bg-red-500 hover:text-white text-[#002452] border-2 border-[#002452] shadow-[2px_2px_0_#002452] flex items-center justify-center transition font-black cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4 stroke-[3]" />
         </button>
 
         {/* District Header */}
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-3.5 mb-3">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center text-slate-950 font-bold"
+            className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black border-3 border-[#002452] shadow-[3px_3px_0_#002452]"
             style={{ backgroundColor: district.primary_color }}
           >
-            <Building2 className="w-6 h-6" />
+            <Building2 className="w-7 h-7 stroke-[2.8]" />
           </div>
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-sky-400">
-              DISTRICT ZONE
-            </span>
-            <h2 className="text-xl md:text-2xl font-extrabold text-white">{district.name}</h2>
+            <div className="inline-block bg-[#FFDB45] text-[#002452] border-2 border-[#002452] px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider mb-1 shadow-[2px_2px_0_#002452]">
+              Active District Zone
+            </div>
+            <h2 className="text-2xl md:text-3xl font-black text-[#002452] uppercase tracking-tight">
+              {district.name}
+            </h2>
           </div>
         </div>
 
-        <p className="text-sm text-slate-300 mb-6 leading-relaxed">{district.description}</p>
+        <p className="text-sm font-bold text-[#002452]/80 mb-6 leading-relaxed">
+          {district.description}
+        </p>
 
         {/* District Buildings List */}
         <div className="mb-6">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-            <Building2 className="w-4 h-4 text-cyber-blue" />
-            Key Buildings & Installations
+          <h4 className="text-xs font-black uppercase tracking-wider text-[#002452] mb-3 flex items-center gap-1.5">
+            <span>🏛️</span>
+            <span>Key Buildings & Hotspots</span>
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {district.buildings.map((b) => (
-              <div key={b.id} className="p-3 rounded-xl bg-slate-850/80 border border-slate-750">
-                <div className="text-xs font-bold text-white mb-0.5">{b.name}</div>
-                <div className="text-[11px] text-slate-400">{b.role}</div>
+              <div
+                key={b.id}
+                className="p-3.5 rounded-2xl bg-[#FFF9ED] border-2 border-[#002452] shadow-[2px_2px_0_#002452]"
+              >
+                <div className="text-xs font-black text-[#002452] mb-0.5 uppercase tracking-wide">{b.name}</div>
+                <div className="text-[11px] font-bold text-[#002452]/70">{b.role}</div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Available Scenarios */}
+        {/* Available Threat Scenarios */}
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-            <ShieldAlert className="w-4 h-4 text-cyber-amber" />
-            Active Cyber Threat Simulations
+          <h4 className="text-xs font-black uppercase tracking-wider text-[#002452] mb-3 flex items-center gap-1.5">
+            <ShieldAlert className="w-4 h-4 text-red-500 stroke-[2.8]" />
+            <span>Active Scam Missions in This District</span>
           </h4>
 
           {matchingScenarios.length === 0 ? (
-            <div className="p-4 rounded-xl bg-slate-850 border border-slate-750 text-center text-xs text-slate-400">
+            <div className="p-6 rounded-2xl bg-[#FFF9ED] border-2 border-[#002452] text-center text-xs font-bold text-[#002452]/70">
               No active threat incidents currently reported in this district. Check other zones!
             </div>
           ) : (
@@ -84,23 +85,23 @@ export const DistrictModal: React.FC<Props> = ({
               {matchingScenarios.map((scen) => (
                 <div
                   key={scen.id}
-                  className="p-4 rounded-2xl bg-slate-850/90 border border-sky-500/20 hover:border-sky-400/40 transition flex items-center justify-between gap-4 flex-wrap"
+                  className="p-4 rounded-2xl bg-[#FFF9ED] border-2 border-[#002452] shadow-[3px_3px_0_#002452] flex items-center justify-between gap-4 flex-wrap"
                 >
-                  <div className="max-w-md">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  <div className="max-w-md space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#FFDB45] text-[#002452] border border-[#002452] uppercase">
                         {scen.base_difficulty}
                       </span>
-                      <h5 className="font-bold text-sm text-white">{scen.title}</h5>
+                      <h5 className="font-black text-sm text-[#002452] uppercase tracking-wide">{scen.title}</h5>
                     </div>
-                    <p className="text-xs text-slate-300 line-clamp-2">{scen.description}</p>
+                    <p className="text-xs font-bold text-[#002452]/80 line-clamp-2">{scen.description}</p>
                   </div>
 
                   <button
                     onClick={() => onLaunchScenario(scen)}
-                    className="px-4 py-2.5 rounded-xl font-bold text-xs bg-cyber-teal hover:bg-emerald-400 text-slate-950 transition shadow-teal-glow flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-wider bg-[#002452] text-[#FFDB45] hover:bg-[#FFDB45] hover:text-[#002452] border-2 border-[#002452] shadow-[3px_3px_0_#002452] transition-all flex items-center gap-2 cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-3.5 h-3.5 fill-current stroke-none" />
                     <span>Investigate</span>
                   </button>
                 </div>

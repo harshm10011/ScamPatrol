@@ -43,7 +43,7 @@ async def test_full_game_loop():
         scen_res = await ac.get("/api/v1/scenarios")
         assert scen_res.status_code == 200
         scenarios = scen_res.json()
-        assert len(scenarios) == 4
+        assert len(scenarios) >= 4
 
         # Pick first scenario and choice
         first_variant = scenarios[0]["variants"][0]

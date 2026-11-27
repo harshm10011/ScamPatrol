@@ -1,0 +1,341 @@
+<Rive version="1" kind="fragment">
+    <!-- ARTBOARD 1: FULL ISOMETRIC CYBER SCAM CITY MAP -->
+    <Artboard defaultStateMachineId="0:100" width="1280" height="800" styleId="0:5" name="CyberScamCityMap" id="0:2">
+        <Fill name="SkyBackground" id="0:215">
+            <SolidColor colorValue="FF87CEEB" name="SkyBlue" id="0:216"/>
+        </Fill>
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <!-- Sun & Sky Elements -->
+        <Shape x="1100" y="120" name="Sun" id="0:10">
+            <Ellipse originX="0.5" originY="0.5" width="90" height="90" name="SunCircle" id="0:217"/>
+            <Fill name="SunFill" id="0:218">
+                <SolidColor colorValue="FFFFDB45" name="SunYellow" id="0:219"/>
+            </Fill>
+            <Stroke thickness="4" name="SunStroke" id="0:220">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:221"/>
+            </Stroke>
+        </Shape>
+
+        <!-- Isometric Ground Base Plate -->
+        <Shape x="640" y="460" name="GroundPlate" id="0:12">
+            <Rectangle originX="0.5" originY="0.5" width="1000" height="520" cornerRadiusTL="24" cornerRadiusTR="24" cornerRadiusBL="24" cornerRadiusBR="24" name="GroundRect" id="0:222"/>
+            <Fill name="GrassFill" id="0:223">
+                <SolidColor colorValue="FF86EFAC" name="GrassGreen" id="0:224"/>
+            </Fill>
+            <Stroke thickness="6" name="GroundBorder" id="0:225">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:226"/>
+            </Stroke>
+        </Shape>
+
+        <!-- Inner Town Plaza Area -->
+        <Shape x="640" y="460" name="TownPlaza" id="0:13">
+            <Rectangle originX="0.5" originY="0.5" width="860" height="400" cornerRadiusTL="16" cornerRadiusTR="16" cornerRadiusBL="16" cornerRadiusBR="16" name="PlazaRect" id="0:227"/>
+            <Fill name="PlazaFill" id="0:228">
+                <SolidColor colorValue="FFF8FAFC" name="PlazaStone" id="0:229"/>
+            </Fill>
+            <Stroke thickness="3" name="PlazaBorder" id="0:230">
+                <SolidColor colorValue="FFCBD5E1" name="LightBorder" id="0:231"/>
+            </Stroke>
+        </Shape>
+
+        <!-- Main Road Networks -->
+        <Shape x="640" y="460" name="MainAvenueHorizontal" id="0:14">
+            <Rectangle originX="0.5" originY="0.5" width="860" height="60" name="RoadH" id="0:232"/>
+            <Fill name="RoadFill" id="0:233">
+                <SolidColor colorValue="FF475569" name="AsphaltSlate" id="0:234"/>
+            </Fill>
+            <Stroke thickness="3" name="RoadBorder" id="0:235">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:236"/>
+            </Stroke>
+        </Shape>
+
+        <Shape x="640" y="460" name="MainAvenueVertical" id="0:15">
+            <Rectangle originX="0.5" originY="0.5" width="60" height="400" name="RoadV" id="0:237"/>
+            <Fill name="RoadFill" id="0:238">
+                <SolidColor colorValue="FF475569" name="AsphaltSlate" id="0:239"/>
+            </Fill>
+            <Stroke thickness="3" name="RoadBorder" id="0:240">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:241"/>
+            </Stroke>
+        </Shape>
+
+        <!-- Water Canal & Fountain -->
+        <Shape x="640" y="460" name="CentralFountainOuter" id="0:16">
+            <Ellipse originX="0.5" originY="0.5" width="110" height="110" name="FountainBasin" id="0:242"/>
+            <Fill name="WaterFill" id="0:243">
+                <SolidColor colorValue="FF38BDF8" name="CyanWater" id="0:244"/>
+            </Fill>
+            <Stroke thickness="5" name="FountainBorder" id="0:245">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:246"/>
+            </Stroke>
+        </Shape>
+
+        <Shape x="640" y="460" name="CentralFountainJet" id="0:17">
+            <Ellipse originX="0.5" originY="0.5" width="45" height="45" name="FountainJet" id="0:247"/>
+            <Fill name="JetFill" id="0:248">
+                <SolidColor colorValue="FFFFDB45" name="GoldJet" id="0:249"/>
+            </Fill>
+            <Stroke thickness="3" name="JetBorder" id="0:250">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:251"/>
+            </Stroke>
+        </Shape>
+
+        <!-- DISTRICT 1: BANKING DISTRICT (Top-Left) -->
+        <Shape x="360" y="320" name="BankBuildingBody" id="0:20">
+            <Rectangle originX="0.5" originY="0.5" width="160" height="130" cornerRadiusTL="8" cornerRadiusTR="8" name="BankWall" id="0:252"/>
+            <Fill name="BankFill" id="0:253">
+                <SolidColor colorValue="FFFFFFFF" name="WhiteStone" id="0:254"/>
+            </Fill>
+            <Stroke thickness="4" name="BankBorder" id="0:255">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:256"/>
+            </Stroke>
+        </Shape>
+        <Shape x="360" y="235" name="BankPedimentRoof" id="0:21">
+            <Triangle originX="0.5" originY="0.5" width="180" height="60" name="Pediment" id="0:257"/>
+            <Fill name="RoofFill" id="0:258">
+                <SolidColor colorValue="FF002452" name="NavyRoof" id="0:259"/>
+            </Fill>
+            <Stroke thickness="4" name="PedimentBorder" id="0:260">
+                <SolidColor colorValue="FFFFDB45" name="GoldTrim" id="0:261"/>
+            </Stroke>
+        </Shape>
+        <!-- Bank Beacon Pin -->
+        <Shape x="360" y="170" name="BankIncidentBeacon" id="0:22">
+            <Triangle originX="0.5" originY="0.5" width="36" height="44" name="BankPin" id="0:262"/>
+            <Fill name="BeaconFill" id="0:263">
+                <SolidColor colorValue="FFE8572A" name="CoralAlert" id="0:264"/>
+            </Fill>
+            <Stroke thickness="3" name="BeaconStroke" id="0:265">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:266"/>
+            </Stroke>
+        </Shape>
+
+        <!-- DISTRICT 2: SHOPPING BAZAAR & MARKETPLACE (Top-Right) -->
+        <Shape x="920" y="320" name="MarketStallOne" id="0:30">
+            <Rectangle originX="0.5" originY="0.5" width="150" height="90" cornerRadiusTL="6" cornerRadiusTR="6" name="StallBase" id="0:267"/>
+            <Fill name="StallFill" id="0:268">
+                <SolidColor colorValue="FFFDBA74" name="WoodOrange" id="0:269"/>
+            </Fill>
+            <Stroke thickness="4" name="StallBorder" id="0:270">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:271"/>
+            </Stroke>
+        </Shape>
+        <Shape x="920" y="260" name="MarketAwningStriped" id="0:31">
+            <Triangle originX="0.5" originY="0.5" width="170" height="50" name="Awning" id="0:272"/>
+            <Fill name="AwningFill" id="0:273">
+                <SolidColor colorValue="FFEF4444" name="RedStripe" id="0:274"/>
+            </Fill>
+            <Stroke thickness="4" name="AwningBorder" id="0:275">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:276"/>
+            </Stroke>
+        </Shape>
+        <!-- Market Beacon Pin -->
+        <Shape x="920" y="195" name="MarketIncidentBeacon" id="0:32">
+            <Triangle originX="0.5" originY="0.5" width="36" height="44" name="MarketPin" id="0:277"/>
+            <Fill name="BeaconFill" id="0:278">
+                <SolidColor colorValue="FFFFDB45" name="YellowWarning" id="0:279"/>
+            </Fill>
+            <Stroke thickness="3" name="BeaconStroke" id="0:280">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:281"/>
+            </Stroke>
+        </Shape>
+
+        <!-- DISTRICT 3: EMPLOYMENT CENTER & TECH TOWER (Bottom-Left) -->
+        <Shape x="360" y="580" name="CorporateTowerBody" id="0:40">
+            <Rectangle originX="0.5" originY="0.5" width="140" height="160" cornerRadiusTL="10" cornerRadiusTR="10" name="TowerBase" id="0:282"/>
+            <Fill name="TowerFill" id="0:283">
+                <SolidColor colorValue="FF3B82F6" name="TechBlue" id="0:284"/>
+            </Fill>
+            <Stroke thickness="4" name="TowerBorder" id="0:285">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:286"/>
+            </Stroke>
+        </Shape>
+        <Shape x="360" y="485" name="CorporateRooftopHelipad" id="0:41">
+            <Rectangle originX="0.5" originY="0.5" width="110" height="30" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4" name="Helipad" id="0:287"/>
+            <Fill name="HelipadFill" id="0:288">
+                <SolidColor colorValue="FF1E293B" name="DarkSlate" id="0:289"/>
+            </Fill>
+            <Stroke thickness="3" name="HelipadBorder" id="0:290">
+                <SolidColor colorValue="FFFFDB45" name="YellowBorder" id="0:291"/>
+            </Stroke>
+        </Shape>
+        <!-- Corporate Beacon Pin -->
+        <Shape x="360" y="435" name="EmploymentIncidentBeacon" id="0:42">
+            <Triangle originX="0.5" originY="0.5" width="36" height="44" name="JobPin" id="0:292"/>
+            <Fill name="BeaconFill" id="0:293">
+                <SolidColor colorValue="FF8B5CF6" name="PurpleTask" id="0:294"/>
+            </Fill>
+            <Stroke thickness="3" name="BeaconStroke" id="0:295">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:296"/>
+            </Stroke>
+        </Shape>
+
+        <!-- DISTRICT 4: RESIDENTIAL PALMS & SUBURBAN HOMES (Bottom-Right) -->
+        <Shape x="920" y="580" name="ResidentialHouseOne" id="0:50">
+            <Rectangle originX="0.5" originY="0.5" width="130" height="110" cornerRadiusTL="6" cornerRadiusTR="6" name="HouseWall" id="0:297"/>
+            <Fill name="HouseFill" id="0:298">
+                <SolidColor colorValue="FFF1F5F9" name="CreamWall" id="0:299"/>
+            </Fill>
+            <Stroke thickness="4" name="HouseBorder" id="0:300">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:301"/>
+            </Stroke>
+        </Shape>
+        <Shape x="920" y="510" name="ResidentialHouseRoof" id="0:51">
+            <Triangle originX="0.5" originY="0.5" width="150" height="60" name="PitchedRoof" id="0:302"/>
+            <Fill name="RoofFill" id="0:303">
+                <SolidColor colorValue="FFDC2626" name="CrimsonRoof" id="0:304"/>
+            </Fill>
+            <Stroke thickness="4" name="RoofBorder" id="0:305">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:306"/>
+            </Stroke>
+        </Shape>
+        <!-- Residential Beacon Pin -->
+        <Shape x="920" y="445" name="ResidentialIncidentBeacon" id="0:52">
+            <Triangle originX="0.5" originY="0.5" width="36" height="44" name="HomePin" id="0:307"/>
+            <Fill name="BeaconFill" id="0:308">
+                <SolidColor colorValue="FFE8572A" name="CoralAlert" id="0:309"/>
+            </Fill>
+            <Stroke thickness="3" name="BeaconStroke" id="0:310">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:311"/>
+            </Stroke>
+        </Shape>
+
+        <!-- DISTRICT 5: PUBLIC INFO & CYBER CELL HQ (Center-North) -->
+        <Shape x="640" y="270" name="CyberCellHQBody" id="0:60">
+            <Rectangle originX="0.5" originY="0.5" width="140" height="150" cornerRadiusTL="12" cornerRadiusTR="12" name="HQBody" id="0:312"/>
+            <Fill name="HQFill" id="0:313">
+                <SolidColor colorValue="FF002452" name="NavyAuthority" id="0:314"/>
+            </Fill>
+            <Stroke thickness="5" name="HQBorder" id="0:315">
+                <SolidColor colorValue="FFFFDB45" name="GoldTrim" id="0:316"/>
+            </Stroke>
+        </Shape>
+        <Shape x="640" y="175" name="CyberCellSpire" id="0:61">
+            <Triangle originX="0.5" originY="0.5" width="40" height="70" name="AntennaSpire" id="0:317"/>
+            <Fill name="SpireFill" id="0:318">
+                <SolidColor colorValue="FF38BDF8" name="CyanAntenna" id="0:319"/>
+            </Fill>
+            <Stroke thickness="3" name="SpireBorder" id="0:320">
+                <SolidColor colorValue="FFFFFFFF" name="WhiteBorder" id="0:321"/>
+            </Stroke>
+        </Shape>
+
+        <!-- WALKING MAYOR DETECTIVE AVATAR (Interactive Character on Avenue) -->
+        <Shape x="530" y="460" name="AvatarShadow" id="0:70">
+            <Ellipse originX="0.5" originY="0.5" width="36" height="16" name="ShadowEll" id="0:322"/>
+            <Fill name="ShadowFill" id="0:323">
+                <SolidColor colorValue="40000000" name="SoftShadow" id="0:324"/>
+            </Fill>
+        </Shape>
+        <Shape x="530" y="442" name="AvatarBody" id="0:71">
+            <Rectangle originX="0.5" originY="0.5" width="22" height="26" cornerRadiusTL="4" cornerRadiusTR="4" cornerRadiusBL="4" cornerRadiusBR="4" name="Jacket" id="0:325"/>
+            <Fill name="JacketFill" id="0:326">
+                <SolidColor colorValue="FF002452" name="NavyJacket" id="0:327"/>
+            </Fill>
+            <Stroke thickness="3" name="JacketBorder" id="0:328">
+                <SolidColor colorValue="FFFFDB45" name="GoldBelt" id="0:329"/>
+            </Stroke>
+        </Shape>
+        <Shape x="530" y="420" name="AvatarHead" id="0:72">
+            <Ellipse originX="0.5" originY="0.5" width="20" height="20" name="Head" id="0:330"/>
+            <Fill name="HeadFill" id="0:331">
+                <SolidColor colorValue="FFFDBA74" name="SkinTone" id="0:332"/>
+            </Fill>
+            <Stroke thickness="2" name="HeadBorder" id="0:333">
+                <SolidColor colorValue="FF002452" name="NavyOutline" id="0:334"/>
+            </Stroke>
+        </Shape>
+        <Shape x="530" y="408" name="AvatarDetectiveHat" id="0:73">
+            <Rectangle originX="0.5" originY="0.5" width="28" height="8" cornerRadiusTL="2" cornerRadiusTR="2" cornerRadiusBL="2" cornerRadiusBR="2" name="HatBrim" id="0:335"/>
+            <Fill name="HatFill" id="0:336">
+                <SolidColor colorValue="FF002452" name="NavyHat" id="0:337"/>
+            </Fill>
+        </Shape>
+        <!-- Exclamation Alert above Avatar -->
+        <Shape x="530" y="380" name="AvatarAlertBubble" id="0:74">
+            <Ellipse originX="0.5" originY="0.5" width="24" height="24" name="AlertBubble" id="0:338"/>
+            <Fill name="BubbleFill" id="0:339">
+                <SolidColor colorValue="FFFFDB45" name="YellowBubble" id="0:340"/>
+            </Fill>
+            <Stroke thickness="3" name="BubbleBorder" id="0:341">
+                <SolidColor colorValue="FF002452" name="NavyBorder" id="0:342"/>
+            </Stroke>
+        </Shape>
+
+        <!-- STATE MACHINE & ANIMATION FOR CITY -->
+        <StateMachine name="CityMapStateMachine" id="0:100">
+            <StateMachineLayer name="CityPatrolLayer" id="0:101">
+                <AnyState x="640" y="-100" id="0:343"/>
+                <ExitState x="840" y="-100" id="0:344"/>
+                <EntryState id="0:345">
+                    <StateTransition stateToId="0:102" id="0:346"/>
+                </EntryState>
+                <AnimationState x="640" animationId="0:110" id="0:102"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation loopValue="1" duration="120" name="CityPatrolPulse" id="0:110">
+            <!-- Pulsing water fountain -->
+            <KeyedObject objectId="0:17" id="0:347">
+                <KeyedProperty propertyKey="20" id="0:348">
+                    <KeyFrameDouble value="40" interpolationType="1" id="0:349"/>
+                    <KeyFrameDouble value="56" interpolationType="1" frame="60" id="0:350"/>
+                    <KeyFrameDouble value="40" interpolationType="1" frame="120" id="0:351"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <!-- Pulsing Beacon Pins -->
+            <KeyedObject objectId="0:22" id="0:352">
+                <KeyedProperty propertyKey="14" id="0:353">
+                    <KeyFrameDouble value="170" interpolationType="1" id="0:354"/>
+                    <KeyFrameDouble value="158" interpolationType="1" frame="60" id="0:355"/>
+                    <KeyFrameDouble value="170" interpolationType="1" frame="120" id="0:356"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- ARTBOARD 2: SCAM ALERT BADGE COMPONENT -->
+    <Artboard defaultStateMachineId="0:200" width="400" height="400" styleId="0:205" name="ScamAlertBadge" id="0:202">
+        <Fill name="Background" id="0:357">
+            <SolidColor colorValue="00000000" name="Transparent" id="0:358"/>
+        </Fill>
+        <LayoutComponentStyle name="Badge Style" id="0:205"/>
+        <Shape x="200" y="200" name="ShieldBadge" id="0:210">
+            <Triangle originX="0.5" originY="0.5" width="180" height="190" name="ShieldPath" id="0:359"/>
+            <Fill name="Fill" id="0:360">
+                <SolidColor colorValue="FFFFDB45" name="YellowColor" id="0:361"/>
+            </Fill>
+            <Stroke thickness="6" name="BorderStroke" id="0:362">
+                <SolidColor colorValue="FF002452" name="NavyColor" id="0:363"/>
+            </Stroke>
+        </Shape>
+        <Shape x="200" y="190" name="HazardCircle" id="0:214">
+            <Ellipse originX="0.5" originY="0.5" width="90" height="90" name="CirclePath" id="0:364"/>
+            <Fill name="Fill" id="0:365">
+                <SolidColor colorValue="FFE8572A" name="CoralColor" id="0:366"/>
+            </Fill>
+            <Stroke thickness="4" name="CircleStroke" id="0:367">
+                <SolidColor colorValue="FFFFFFFF" name="WhiteColor" id="0:368"/>
+            </Stroke>
+        </Shape>
+        <StateMachine name="ScamAlertStateMachine" id="0:200">
+            <StateMachineLayer name="AlertLayer" id="0:208">
+                <AnyState x="200" y="-120" id="0:369"/>
+                <ExitState x="400" y="-120" id="0:370"/>
+                <EntryState id="0:371">
+                    <StateTransition stateToId="0:212" id="0:372"/>
+                </EntryState>
+                <AnimationState x="200" animationId="0:206" id="0:212"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation loopValue="1" duration="60" name="Pulse" id="0:206">
+            <KeyedObject objectId="0:214" id="0:373">
+                <KeyedProperty propertyKey="15" id="0:374">
+                    <KeyFrameDouble value="0" interpolationType="1" id="0:375"/>
+                    <KeyFrameDouble value="6.2831855" interpolationType="1" frame="60" id="0:376"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

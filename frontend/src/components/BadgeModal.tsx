@@ -57,22 +57,22 @@ export const BadgeModal: React.FC<Props> = ({ participantId, onClose }) => {
   }, [participantId]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
-      <div className="relative max-w-xl w-full bg-slate-900 border border-sky-500/30 rounded-3xl shadow-2xl p-6 md:p-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm select-none">
+      <div className="relative max-w-xl w-full bg-white border-4 border-[#002452] rounded-3xl shadow-[10px_10px_0_#002452] text-[#002452] p-6 md:p-8 max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-white bg-slate-800/80 transition"
+          className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white hover:bg-red-500 hover:text-white text-[#002452] border-2 border-[#002452] shadow-[2px_2px_0_#002452] flex items-center justify-center transition font-black cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5 stroke-[3]" />
         </button>
 
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-cyber-amber">
-            <Award className="w-6 h-6" />
+        <div className="flex items-center gap-3.5 mb-2">
+          <div className="w-12 h-12 rounded-2xl bg-[#FFDB45] border-3 border-[#002452] text-[#002452] flex items-center justify-center text-2xl shadow-[3px_3px_0_#002452]">
+            🏆
           </div>
           <div>
-            <h3 className="text-xl font-extrabold text-white">Achievements & Badges</h3>
-            <p className="text-xs text-slate-400">Unlock credentials through cyber defense mastery</p>
+            <h3 className="text-2xl font-black text-[#002452] uppercase tracking-tight">Achievements & Badges</h3>
+            <p className="text-xs font-bold text-[#002452]/70">Unlock credentials through scam defense mastery</p>
           </div>
         </div>
 
@@ -84,33 +84,33 @@ export const BadgeModal: React.FC<Props> = ({ participantId, onClose }) => {
             return (
               <div
                 key={b.key}
-                className={`p-4 rounded-2xl border transition flex items-center gap-4 ${
+                className={`p-4 rounded-2xl border-2 transition flex items-center gap-4 ${
                   isUnlocked
-                    ? 'bg-slate-850/90 border-sky-500/30 shadow-cyber-card'
-                    : 'bg-slate-900/40 border-slate-800 opacity-50 grayscale'
+                    ? 'bg-[#FFF9ED] border-[#002452] shadow-[3px_3px_0_#002452]'
+                    : 'bg-gray-100 border-gray-300 opacity-60 grayscale'
                 }`}
               >
                 <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: `${b.color}25`, color: b.color }}
+                  className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border-2 border-[#002452] shadow-sm"
+                  style={{ backgroundColor: isUnlocked ? b.color : '#E2E8F0', color: isUnlocked ? '#002452' : '#94A3B8' }}
                 >
-                  <Icon className="w-6 h-6" />
+                  <Icon className="w-6 h-6 stroke-[2.8]" />
                 </div>
 
                 <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h5 className="font-bold text-sm text-white">{b.title}</h5>
+                  <div className="flex items-center justify-between mb-0.5">
+                    <h5 className="font-black text-sm text-[#002452] uppercase">{b.title}</h5>
                     <span
-                      className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${
+                      className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border-2 ${
                         isUnlocked
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'bg-emerald-100 text-emerald-800 border-emerald-600'
+                          : 'bg-gray-200 text-gray-500 border-gray-400'
                       }`}
                     >
-                      {isUnlocked ? 'UNLOCKED' : 'LOCKED'}
+                      {isUnlocked ? '✓ UNLOCKED' : 'LOCKED'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">{b.description}</p>
+                  <p className="text-xs font-bold text-[#002452]/80">{b.description}</p>
                 </div>
               </div>
             );

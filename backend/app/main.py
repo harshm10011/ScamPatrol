@@ -20,9 +20,11 @@ from app.schemas import (
     DistrictSchema, ScenarioSchema, VariantSchema, ChoiceSchema,
     DecisionSubmit, DecisionResult,
     AdaptiveNextRequest, AdaptiveNextResponse,
-    AssessmentSubmit, AssessmentResult
+    AssessmentSubmit, AssessmentResult,
+    SignUpRequest, LoginRequest, AdminLoginRequest, AuthResponse,
+    ProfileUpdateRequest
 )
-from app.services.seed_data import seed_database, PRE_POST_TEST_QUESTIONS
+from app.services.seed_data import seed_database, reset_all_data, PRE_POST_TEST_QUESTIONS
 from app.services.adaptive_engine import AdaptiveLearningEngine, CATEGORIES
 
 @asynccontextmanager
@@ -71,6 +73,102 @@ async def create_participant(data: ParticipantCreate, db: AsyncSession = Depends
     await db.refresh(participant)
     return participant
 
+@app.post("/api/v1/auth/signup", response_model=AuthResponse)
+async def signup_user(data: SignUpRequest, db: AsyncSession = Depends(get_db)):
+    stmt = select(Participant).where(Participant.email == data.email.lower().strip())
+    existing = (await db.execute(stmt)).scalars().first()
+    if existing:
+        raise HTTPException(status_code=400, detail="An account with this email already exists.")
+
+    participant = Participant(
+        consent_given=True,
+        consent_timestamp=datetime.now(timezone.utc),
+        name=data.name.strip(),
+        email=data.email.lower().strip(),
+        password_hash=data.password,
+        avatar=data.avatar
+    )
+    db.add(participant)
+    await db.commit()
+    await db.refresh(participant)
+
+    session = GameSession(participant_id=participant.id)
+    db.add(session)
+    await db.commit()
+    await db.refresh(session)
+
+    return AuthResponse(
+        participant=ParticipantResponse.model_validate(participant),
+        session=SessionResponse.model_validate(session),
+        token=f"auth-token-{participant.id}"
+    )
+
+@app.post("/api/v1/auth/login", response_model=AuthResponse)
+async def login_user(data: LoginRequest, db: AsyncSession = Depends(get_db)):
+    email_clean = data.email.lower().strip()
+    password_clean = data.password.strip()
+
+    # Check if this is admin login
+    is_admin_attempt = email_clean in ["admin", "admin@csc.org", "admin@csc.city", "administrator"] and password_clean in ["admin", "Admin@CSC2025!", "admin123", "password", "Admin@2025"]
+
+    if is_admin_attempt:
+        stmt = select(Participant).where(Participant.email == "admin@csc.org")
+        participant = (await db.execute(stmt)).scalars().first()
+        if not participant:
+            participant = Participant(
+                id="AGENT-ADMIN-01",
+                consent_given=True,
+                consent_timestamp=datetime.now(timezone.utc),
+                name="System Administrator",
+                email="admin@csc.org",
+                password_hash=password_clean,
+                avatar="🛡️"
+            )
+            db.add(participant)
+            await db.commit()
+            await db.refresh(participant)
+
+        stmt_s = select(GameSession).where(
+            GameSession.participant_id == participant.id,
+            GameSession.ended_at == None
+        ).order_by(desc(GameSession.started_at))
+        session = (await db.execute(stmt_s)).scalars().first()
+
+        if not session:
+            session = GameSession(participant_id=participant.id)
+            db.add(session)
+            await db.commit()
+            await db.refresh(session)
+
+        return AuthResponse(
+            participant=ParticipantResponse.model_validate(participant),
+            session=SessionResponse.model_validate(session),
+            token="admin-session-active-csc-key-9988"
+        )
+
+    stmt = select(Participant).where(Participant.email == email_clean)
+    participant = (await db.execute(stmt)).scalars().first()
+    if not participant or participant.password_hash != data.password:
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    stmt_s = select(GameSession).where(
+        GameSession.participant_id == participant.id,
+        GameSession.ended_at == None
+    ).order_by(desc(GameSession.started_at))
+    session = (await db.execute(stmt_s)).scalars().first()
+
+    if not session:
+        session = GameSession(participant_id=participant.id)
+        db.add(session)
+        await db.commit()
+        await db.refresh(session)
+
+    return AuthResponse(
+        participant=ParticipantResponse.model_validate(participant),
+        session=SessionResponse.model_validate(session),
+        token=f"auth-token-{participant.id}"
+    )
+
 @app.get("/api/v1/auth/participant/{participant_id}")
 async def get_participant(participant_id: str, db: AsyncSession = Depends(get_db)):
     stmt = select(Participant).where(Participant.id == participant_id)
@@ -94,10 +192,31 @@ async def get_participant(participant_id: str, db: AsyncSession = Depends(get_db
         "id": participant.id,
         "created_at": participant.created_at,
         "consent_given": participant.consent_given,
+        "name": participant.name,
+        "email": participant.email,
+        "avatar": participant.avatar,
         "masteries": masteries,
         "badges": badges,
         "assessments": assessments
     }
+
+@app.put("/api/v1/auth/participant/{participant_id}", response_model=ParticipantResponse)
+async def update_participant_profile(
+    participant_id: str,
+    data: ProfileUpdateRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    stmt = select(Participant).where(Participant.id == participant_id)
+    participant = (await db.execute(stmt)).scalars().first()
+    if not participant:
+        raise HTTPException(status_code=404, detail="Participant not found")
+    if data.name is not None and data.name.strip():
+        participant.name = data.name.strip()
+    if data.avatar is not None:
+        participant.avatar = data.avatar
+    await db.commit()
+    await db.refresh(participant)
+    return participant
 
 # ----------------- SESSIONS -----------------
 @app.post("/api/v1/game/session", response_model=SessionResponse)
@@ -289,7 +408,7 @@ async def submit_assessment(data: AssessmentSubmit, db: AsyncSession = Depends(g
                 "is_correct": is_right
             }
 
-    max_score = len(PRE_POST_TEST_QUESTIONS)
+    max_score = len(data.answers) if len(data.answers) > 0 else len(PRE_POST_TEST_QUESTIONS)
     percentage = round((correct_count / max_score) * 100.0, 1)
 
     assessment = Assessment(
@@ -324,6 +443,58 @@ async def submit_assessment(data: AssessmentSubmit, db: AsyncSession = Depends(g
         percentage=assessment.percentage,
         delta_improvement=delta_improvement
     )
+
+# ----------------- LIVE GLOBAL LEADERBOARD (LOGGED-IN ONLY) -----------------
+@app.get("/api/v1/leaderboard")
+async def get_leaderboard(db: AsyncSession = Depends(get_db)):
+    """
+    Live global leaderboard strictly showing verified registered players.
+    Anonymous / guest accounts (email IS NULL or empty) are excluded.
+    """
+    stmt = select(Participant).where(
+        Participant.email.isnot(None),
+        Participant.email != ""
+    )
+    registered_players = (await db.execute(stmt)).scalars().all()
+
+    leaderboard = []
+    for p in registered_players:
+        stmt_s = select(
+            func.max(GameSession.total_score).label("high_score"),
+            func.max(GameSession.best_streak).label("best_streak"),
+            func.sum(GameSession.scenarios_completed).label("total_solved")
+        ).where(GameSession.participant_id == p.id)
+        s_res = (await db.execute(stmt_s)).first()
+
+        stmt_b = select(func.count(Badge.id)).where(Badge.participant_id == p.id)
+        b_count = (await db.execute(stmt_b)).scalar_one()
+
+        high_score = s_res.high_score if (s_res and s_res.high_score is not None) else 0
+        best_streak = s_res.best_streak if (s_res and s_res.best_streak is not None) else 0
+        total_solved = s_res.total_solved if (s_res and s_res.total_solved is not None) else 0
+
+        leaderboard.append({
+            "participant_id": p.id,
+            "name": p.name or "Anonymous Agent",
+            "avatar": p.avatar or "DETECTIVE",
+            "high_score": int(high_score),
+            "best_streak": int(best_streak),
+            "total_solved": int(total_solved),
+            "badge_count": int(b_count),
+            "verified_player": True,
+            "joined_at": p.created_at.strftime("%Y-%m-%d") if p.created_at else None
+        })
+
+    leaderboard.sort(key=lambda x: (x["high_score"], x["best_streak"], x["total_solved"], x["badge_count"]), reverse=True)
+
+    for idx, entry in enumerate(leaderboard):
+        entry["rank"] = idx + 1
+
+    return {
+        "count": len(leaderboard),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "players": leaderboard
+    }
 
 # ----------------- ADMIN ANALYTICS & EXPORT -----------------
 @app.get("/api/v1/admin/analytics")
@@ -416,3 +587,24 @@ async def export_anonymized_csv(db: AsyncSession = Depends(get_db)):
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=cyber_scam_city_pilot_data.csv"}
     )
+
+@app.post("/api/v1/admin/login")
+async def admin_login(data: AdminLoginRequest):
+    username = data.username.strip().lower()
+    password = data.password.strip()
+    if username in ["admin", "admin@csc.org", "administrator"] and password in ["Admin@CSC2025!", "admin", "admin123", "password", "Admin@2025"]:
+        return {
+            "token": "admin-session-active-csc-key-9988",
+            "role": "admin",
+            "message": "Admin authorization granted."
+        }
+    raise HTTPException(status_code=401, detail="Invalid administrator ID or Password.")
+
+@app.post("/api/v1/admin/reset-data")
+async def reset_data(db: AsyncSession = Depends(get_db)):
+    await reset_all_data(db)
+    return {
+        "status": "success",
+        "message": "All participant records, decisions, sessions, and mastery stats have been reset to 0."
+    }
+

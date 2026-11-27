@@ -14,6 +14,10 @@ class Participant(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     consent_given: Mapped[bool] = mapped_column(Boolean, default=False)
     consent_timestamp: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True)
+    password_hash: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    avatar: Mapped[str | None] = mapped_column(String(64), nullable=True, default="DETECTIVE")
 
     sessions: Mapped[list["GameSession"]] = relationship("GameSession", back_populates="participant", cascade="all, delete-orphan")
     mastery_records: Mapped[list["CategoryMastery"]] = relationship("CategoryMastery", back_populates="participant", cascade="all, delete-orphan")

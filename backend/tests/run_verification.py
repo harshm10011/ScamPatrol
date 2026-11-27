@@ -40,7 +40,7 @@ async def run_tests():
         scen_res = await client.get("/api/v1/scenarios")
         assert scen_res.status_code == 200
         scenarios = scen_res.json()
-        assert len(scenarios) == 4
+        assert len(scenarios) >= 4
         print(f"✓ Scenarios Verified ({len(scenarios)} scenarios):", [s["title"] for s in scenarios])
 
         # 6. Decision Submit

@@ -2,6 +2,15 @@ export interface Participant {
   id: string;
   created_at: string;
   consent_given: boolean;
+  name?: string;
+  email?: string;
+  avatar?: string;
+}
+
+export interface AuthResponse {
+  participant: Participant;
+  session: GameSession;
+  token: string;
 }
 
 export interface GameSession {
@@ -92,10 +101,32 @@ export interface AdaptiveRecommendation {
 export interface Question {
   id: string;
   category: string;
+  difficulty?: 'ROOKIE' | 'INTERMEDIATE' | 'DETECTIVE PRO' | string;
+  difficulty_level?: number;
+  channel?: string;
   question: string;
   options: string[];
   correct_index: number;
   explanation: string;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  participant_id: string;
+  name: string;
+  avatar: string;
+  high_score: number;
+  best_streak: number;
+  total_solved: number;
+  badge_count: number;
+  verified_player: boolean;
+  joined_at?: string;
+}
+
+export interface LeaderboardResponse {
+  count: number;
+  updated_at: string;
+  players: LeaderboardEntry[];
 }
 
 export interface AssessmentResult {

@@ -1,12 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { Question, AssessmentResult } from '../types';
 import { api } from '../api/client';
-import { FileCheck2, ArrowRight, ShieldCheck, TrendingUp, RotateCcw } from 'lucide-react';
+import { CheckCircle2, XCircle, TrendingUp, RotateCcw, ShieldCheck } from 'lucide-react';
 
 interface Props {
   participantId: string;
   onReturnToCity: () => void;
 }
+
+const getEncouragementMessage = (percentage: number, delta: number): string => {
+  if (percentage >= 80) {
+    return 'Outstanding work! You recognized social engineering tactics cleanly and established strong real-world cyber defense instincts.';
+  }
+  if (percentage >= 60) {
+    return delta > 0
+      ? "Great improvement! You're catching most fraud vectors — patrol more city districts to reach complete mastery."
+      : 'Solid effort! You recognized key warning signs — continue patrolling scenarios to sharpen your edge.';
+  }
+  return 'Good effort! Deceptive fraud exploits urgency and emotional pressure — revisit city scenarios to reinforce defensive habits.';
+};
 
 export const PostTestScreen: React.FC<Props> = ({ participantId, onReturnToCity }) => {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -15,9 +27,9 @@ export const PostTestScreen: React.FC<Props> = ({ participantId, onReturnToCity 
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const [preTestScore, setPreTestScore] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    // Fetch questions and previous pre-test score
     Promise.all([
       api.getQuestions(),
       api.getParticipant(participantId),
@@ -33,153 +45,311 @@ export const PostTestScreen: React.FC<Props> = ({ participantId, onReturnToCity 
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="text-cyber-teal font-bold animate-pulse">Loading Post-Test Assessment...</div>
+      <div className="w-full min-h-[60vh] flex items-center justify-center p-6 bg-[#FFF9ED]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-full border-4 border-[#002452] border-t-[#FFDB45] animate-spin" />
+          <div className="text-xs font-black text-[#002452] uppercase tracking-widest">
+            Loading Post-Assessment...
+          </div>
+        </div>
       </div>
     );
   }
 
-  const currentQ = questions[currentIndex];
-  const isSelected = selectedAnswers[currentQ?.id] !== undefined;
-
-  const handleSelect = (idx: number) => {
-    setSelectedAnswers((prev) => ({ ...prev, [currentQ.id]: idx }));
-  };
-
-  const handleNext = async () => {
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
-    } else {
-      const formattedAnswers = Object.entries(selectedAnswers).map(([qId, sIdx]) => ({
-        question_id: qId,
-        selected_index: sIdx,
-      }));
-      const res = await api.submitAssessment(participantId, 'POST', formattedAnswers);
-      setResult(res);
-    }
-  };
-
-  // If completed, show Delta Report & Academic Evaluation
+  // Results Screen
   if (result) {
-    const delta = result.delta_improvement ?? (result.percentage - (preTestScore || 0));
+    const rawDelta =
+      result.delta_improvement ??
+      (preTestScore !== null ? Number((result.percentage - preTestScore).toFixed(1)) : 0);
+
+    const radius = 64;
+    const circumference = 2 * Math.PI * radius;
+    const clampedPct = Math.max(0, Math.min(100, result.percentage));
+    const dashOffset = circumference - (clampedPct / 100) * circumference;
 
     return (
-      <div className="min-h-[80vh] flex items-center justify-center px-4 py-8">
-        <div className="max-w-2xl w-full bg-slate-850 border border-sky-500/30 p-8 rounded-3xl shadow-cyber-card text-center">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-cyber-teal mx-auto mb-4">
-            <ShieldCheck className="w-9 h-9" />
+      <div className="w-full min-h-[75vh] flex items-center justify-center p-6 bg-[#FFF9ED]">
+        <div className="w-full max-w-2xl bg-white rounded-3xl p-8 sm:p-10 border-4 border-[#002452] shadow-[10px_10px_0_#002452] text-[#002452] text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFDB45] text-[#002452] border-2 border-[#002452] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0_#002452]">
+            <ShieldCheck className="w-4 h-4 text-[#002452] stroke-[2.8]" />
+            <span>Final Assessment Results</span>
           </div>
 
-          <h2 className="text-3xl font-extrabold text-white mb-2">Evaluation Complete!</h2>
-          <p className="text-sm text-slate-300 mb-8">
-            Here is your empirical cyber scam recognition improvement before and after exploring Cyber Scam City.
-          </p>
+          <h2 className="text-3xl sm:text-4xl font-black text-[#002452] uppercase tracking-tight">
+            Your Scam Defense Gains
+          </h2>
 
-          {/* Delta Comparison Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-            <div className="p-4 rounded-2xl bg-slate-900 border border-slate-750">
-              <span className="text-xs text-slate-400 font-bold block mb-1">Pre-Test Baseline</span>
-              <span className="text-2xl font-black text-slate-300">
+          {/* Circular Progress Indicator */}
+          <div className="relative w-40 h-40 mx-auto my-2 flex items-center justify-center">
+            <svg viewBox="0 0 160 160" className="w-full h-full">
+              <circle
+                cx="80"
+                cy="80"
+                r={radius}
+                fill="none"
+                stroke="#E2E8F0"
+                strokeWidth="12"
+              />
+              <circle
+                cx="80"
+                cy="80"
+                r={radius}
+                fill="none"
+                stroke="#FFDB45"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+                transform="rotate(-90 80 80)"
+                className="transition-all duration-700"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-4xl font-black text-[#002452] tabular-nums">
+                {result.percentage}%
+              </span>
+              <span className="text-xs font-bold text-[#002452]/70 uppercase">
+                {result.score} / {result.max_score} Correct
+              </span>
+            </div>
+          </div>
+
+          {/* Side-by-Side Comparison: Pre-Test vs Post-Test */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-[#FFF9ED] rounded-2xl p-4 border-2 border-[#002452] shadow-[3px_3px_0_#002452]">
+              <span className="text-xs font-black text-[#002452]/60 uppercase block mb-1">
+                Pre-Test Baseline
+              </span>
+              <span className="text-3xl font-black text-[#002452] tabular-nums">
                 {preTestScore !== null ? `${preTestScore}%` : 'N/A'}
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-900 border border-slate-750">
-              <span className="text-xs text-slate-400 font-bold block mb-1">Post-Test Final</span>
-              <span className="text-2xl font-black text-cyber-teal">{result.percentage}%</span>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-900 border border-teal-500/40">
-              <span className="text-xs text-cyber-teal font-bold block mb-1 flex items-center justify-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5" />
-                Improvement (Δ)
+            <div className="bg-[#FFDB45] rounded-2xl p-4 border-2 border-[#002452] shadow-[3px_3px_0_#002452]">
+              <span className="text-xs font-black text-[#002452] uppercase block mb-1">
+                Post-Test Score
               </span>
-              <span className={`text-2xl font-black ${delta >= 0 ? 'text-cyber-teal' : 'text-cyber-coral'}`}>
-                {delta >= 0 ? `+${delta}%` : `${delta}%`}
+              <span className="text-3xl font-black text-[#002452] tabular-nums">
+                {result.percentage}%
               </span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-sky-950/40 border border-sky-500/30 text-xs text-slate-300 mb-8 text-left leading-relaxed">
-            <strong className="text-white block mb-1">DSN3099 Academic Research Note:</strong>
-            Your anonymized performance metrics demonstrate empirical learning gains achieved through active simulation, proving the efficacy of interactive serious gaming over passive cybersecurity guidelines.
-          </div>
-
-          <button
-            onClick={onReturnToCity}
-            className="w-full py-4 rounded-xl font-extrabold text-slate-950 bg-cyber-teal hover:bg-emerald-400 transition shadow-teal-glow flex items-center justify-center gap-2"
+          {/* Improvement Delta */}
+          <div
+            className={`rounded-2xl p-4 border-3 border-[#002452] shadow-[4px_4px_0_#002452] flex items-center justify-between ${
+              rawDelta >= 0 ? 'bg-emerald-100' : 'bg-red-100'
+            }`}
           >
-            <RotateCcw className="w-5 h-5" />
-            <span>Return to Cyber Scam City</span>
+            <div className="flex items-center gap-2 text-sm font-black text-[#002452] uppercase tracking-wide">
+              <TrendingUp className="w-5 h-5 text-[#002452] stroke-[2.8]" />
+              <span>Skill Improvement Delta</span>
+            </div>
+            <span
+              className={`text-3xl font-black tabular-nums ${
+                rawDelta >= 0 ? 'text-emerald-700' : 'text-red-700'
+              }`}
+            >
+              {rawDelta >= 0 ? `+${rawDelta}%` : `${rawDelta}%`}
+            </span>
+          </div>
+
+          {/* Encouragement Message */}
+          <p className="text-sm font-bold text-[#002452]/80 leading-relaxed max-w-lg mx-auto">
+            {getEncouragementMessage(result.percentage, rawDelta)}
+          </p>
+
+          {/* Return to City CTA */}
+          <button
+            type="button"
+            onClick={onReturnToCity}
+            className="w-full bg-[#002452] text-[#FFDB45] hover:bg-[#FFDB45] hover:text-[#002452] font-black text-base uppercase py-4 rounded-full border-4 border-[#002452] shadow-[4px_4px_0_#002452] transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <RotateCcw className="w-5 h-5 stroke-[2.8]" />
+            <span>Return to Cyber City Map</span>
           </button>
         </div>
       </div>
     );
   }
 
+  const currentQ = questions[currentIndex];
+  if (!currentQ) {
+    return (
+      <div className="w-full min-h-[60vh] flex items-center justify-center p-6 bg-[#FFF9ED]">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border-4 border-[#002452] shadow-[8px_8px_0_#002452] text-center space-y-4">
+          <p className="text-[#002452] font-bold text-sm">No post-assessment questions available.</p>
+          <button
+            type="button"
+            onClick={onReturnToCity}
+            className="bg-[#002452] text-[#FFDB45] font-black py-3 px-8 rounded-full border-3 border-[#002452] shadow-[3px_3px_0_#002452] uppercase text-xs tracking-wider cursor-pointer"
+          >
+            Return to City →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const selectedIndex = selectedAnswers[currentQ.id];
+  const isSelected = selectedIndex !== undefined;
+  const hasCorrectKey = typeof currentQ.correct_index === 'number';
+  const isRevealed = isSelected && hasCorrectKey;
+  const isLastQuestion = currentIndex === questions.length - 1;
+  const progressPct = ((currentIndex + 1) / questions.length) * 100;
+
+  const handleSelect = (optionIdx: number) => {
+    if (isRevealed) return;
+    setSelectedAnswers((prev) => ({
+      ...prev,
+      [currentQ.id]: optionIdx,
+    }));
+  };
+
+  const handleNext = async () => {
+    if (!isSelected || submitting) return;
+    if (!isLastQuestion) {
+      setCurrentIndex((prev) => prev + 1);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const formattedAnswers = Object.entries(selectedAnswers).map(([qId, sIdx]) => ({
+        question_id: qId,
+        selected_index: sIdx,
+      }));
+      const res = await api.submitAssessment(participantId, 'POST', formattedAnswers);
+      setResult(res);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const getOptionClassName = (idx: number): string => {
+    const isChosen = selectedIndex === idx;
+    const base =
+      'w-full py-4 px-5 rounded-2xl text-left border-3 border-[#002452] transition-all flex items-start gap-3.5 text-sm font-bold shadow-[2px_2px_0_#002452] cursor-pointer';
+
+    if (isRevealed) {
+      if (idx === currentQ.correct_index) {
+        return `${base} bg-emerald-100 text-emerald-900 border-emerald-600 shadow-[3px_3px_0_#002452]`;
+      }
+      if (isChosen) {
+        return `${base} bg-red-100 text-red-900 border-red-600 shadow-[3px_3px_0_#002452]`;
+      }
+      return `${base} bg-gray-100 text-gray-400 opacity-60 border-gray-400`;
+    }
+
+    if (isChosen) {
+      return `${base} bg-[#FFDB45] text-[#002452] shadow-[4px_4px_0_#002452] scale-[1.01]`;
+    }
+
+    return `${base} bg-white text-[#002452] hover:bg-[#FFF9ED] hover:translate-x-0.5`;
+  };
+
+  const isAnswerCorrect = isRevealed && selectedIndex === currentQ.correct_index;
+
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-8">
-      <div className="max-w-2xl w-full bg-slate-850/95 border border-sky-500/30 p-6 md:p-8 rounded-3xl shadow-cyber-card">
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-cyber-teal">
-            Final Assessment • Post-Test
-          </span>
-          <span className="text-xs font-semibold text-slate-400">
-            Question {currentIndex + 1} of {questions.length}
-          </span>
+    <div className="w-full min-h-[75vh] flex items-center justify-center p-6 bg-[#FFF9ED]">
+      <div className="w-full max-w-2xl bg-white rounded-3xl border-4 border-[#002452] shadow-[10px_10px_0_#002452] p-8 sm:p-10 space-y-6">
+        {/* Progress Header */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <span className="inline-block bg-[#FFDB45] text-[#002452] border-2 border-[#002452] shadow-[2px_2px_0_#002452] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
+                Post-Mission Assessment
+              </span>
+              {currentQ.difficulty && (
+                <span className="bg-slate-100 text-[#002452] border-2 border-[#002452] px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase shadow-[2px_2px_0_#002452]">
+                  {currentQ.difficulty}
+                </span>
+              )}
+              {currentQ.channel && (
+                <span className="bg-[#FFF9ED] text-[#002452] border-2 border-[#002452] px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase shadow-[2px_2px_0_#002452]">
+                  {currentQ.channel}
+                </span>
+              )}
+            </div>
+            <span className="text-xs font-black text-[#002452] bg-[#FFF9ED] border-2 border-[#002452] shadow-[2px_2px_0_#002452] px-3 py-1 rounded-full">
+              QUESTION {currentIndex + 1} OF {questions.length}
+            </span>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="w-full h-3 bg-gray-200 border-2 border-[#002452] rounded-full overflow-hidden p-0.5">
+            <div
+              className="h-full bg-[#FFDB45] rounded-full transition-all duration-300 border-r-2 border-[#002452]"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
         </div>
 
-        <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6">
+        {/* Question Header */}
+        <div className="space-y-1">
+          <div className="text-[11px] font-black uppercase tracking-widest text-[#002452]/60">
+            VECTOR: {currentQ.category.replace(/_/g, ' ')}
+          </div>
+          <h3 className="text-xl sm:text-2xl font-black text-[#002452] leading-snug">
+            {currentQ.question}
+          </h3>
+        </div>
+
+        {/* Answer Options */}
+        <div className="space-y-3">
+          {currentQ.options.map((opt, idx) => (
+            <button
+              key={idx}
+              type="button"
+              disabled={isRevealed}
+              onClick={() => handleSelect(idx)}
+              className={getOptionClassName(idx)}
+            >
+              <span className="w-6 h-6 rounded-full bg-[#002452] text-[#FFDB45] font-black flex items-center justify-center text-xs shrink-0 border border-[#002452]">
+                {String.fromCharCode(65 + idx)}
+              </span>
+              <span className="flex-1">{opt}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Revealed Explanation Feedback */}
+        {isRevealed && (
           <div
-            className="h-full bg-gradient-to-r from-cyber-teal to-cyber-blue transition-all duration-300"
-            style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
-          />
-        </div>
+            className={`p-4 rounded-2xl border-2 border-[#002452] shadow-[3px_3px_0_#002452] space-y-1 ${
+              isAnswerCorrect
+                ? 'bg-emerald-100 text-emerald-900'
+                : 'bg-red-100 text-red-900'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 font-black text-xs uppercase tracking-wider">
+              {isAnswerCorrect ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 stroke-[2.8]" />
+                  <span>Spot on!</span>
+                </>
+              ) : (
+                <>
+                  <XCircle className="w-4 h-4 stroke-[2.8]" />
+                  <span>Watch out!</span>
+                </>
+              )}
+            </div>
+            <p className="text-xs font-bold leading-relaxed">{currentQ.explanation}</p>
+          </div>
+        )}
 
-        <h3 className="text-lg md:text-xl font-bold text-white mb-6 leading-snug">
-          {currentQ.question}
-        </h3>
-
-        <div className="space-y-3 mb-8">
-          {currentQ.options.map((opt, idx) => {
-            const isChosen = selectedAnswers[currentQ.id] === idx;
-            return (
-              <button
-                key={idx}
-                onClick={() => handleSelect(idx)}
-                className={`w-full p-4 rounded-xl text-left text-sm font-medium transition flex items-start gap-3 border ${
-                  isChosen
-                    ? 'bg-sky-500/15 border-cyber-blue text-white shadow-cyber-glow'
-                    : 'bg-slate-900/60 border-slate-750 text-slate-300 hover:border-slate-500'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border text-xs font-bold mt-0.5 ${
-                    isChosen
-                      ? 'border-cyber-blue bg-cyber-blue text-slate-950'
-                      : 'border-slate-600 text-slate-400'
-                  }`}
-                >
-                  {String.fromCharCode(65 + idx)}
-                </div>
-                <span>{opt}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          onClick={handleNext}
-          disabled={!isSelected}
-          className={`w-full py-3.5 rounded-xl font-extrabold flex items-center justify-center gap-2 text-sm transition ${
-            isSelected
-              ? 'bg-cyber-teal hover:bg-emerald-400 text-slate-950 shadow-teal-glow cursor-pointer'
-              : 'bg-slate-700 text-slate-400 cursor-not-allowed opacity-50'
-          }`}
-        >
-          <span>{currentIndex === questions.length - 1 ? 'Submit & View Improvement' : 'Next Question'}</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        {/* Action Button */}
+        {isSelected && (
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={handleNext}
+            className="w-full bg-[#002452] text-[#FFDB45] hover:bg-[#FFDB45] hover:text-[#002452] font-black text-base uppercase py-4 rounded-full border-4 border-[#002452] shadow-[4px_4px_0_#002452] transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>{isLastQuestion ? (submitting ? 'Submitting...' : 'View Final Results →') : 'Next Question →'}</span>
+          </button>
+        )}
       </div>
     </div>
   );

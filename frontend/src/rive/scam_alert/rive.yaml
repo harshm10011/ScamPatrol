@@ -1,0 +1,7 @@
+name: scam_alert
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+push:
+  projectId: 2073289
+  fileId: 2755788
