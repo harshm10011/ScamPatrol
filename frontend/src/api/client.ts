@@ -4,7 +4,8 @@ import {
   AssessmentResult, AdminAnalyticsData, LeaderboardResponse
 } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '') + '/api/v1';
+const metaEnv = (import.meta as any).env || {};
+const API_BASE = (metaEnv.VITE_API_BASE_URL || '').replace(/\/$/, '') + '/api/v1';
 
 const safeJson = async (res: Response) => {
   const text = await res.text();
