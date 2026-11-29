@@ -7,12 +7,12 @@
 
 | Sl. No. | Register Number | Name | Branch / Specialization |
 | :---: | :---: | :--- | :--- |
-| 1 | 23BCE10452 | **Harsh Mehrotra** | B.Tech. Computer Science & Engineering |
-| 2 | 23BCE10219 | **Siddharth Sharma** | B.Tech. Computer Science & Engineering |
-| 3 | 23BCE10384 | **Ishan Verma** | B.Tech. Computer Science & Engineering |
-| 4 | 23BCE10612 | **Nitya Saxena** | B.Tech. Computer Science & Engineering |
-| 5 | 23BCE10531 | **Akshita Joshi** | B.Tech. Computer Science & Engineering |
-| 6 | 23BCE10788 | **Karan Patel** | B.Tech. Computer Science & Engineering |
+| 1 | 24BAI10139 | **Harsh Mehrotra** | B.Tech. CSE (Artificial Intelligence & Machine Learning) |
+| 2 | 24BAI10125 | **Siddharth Ranjan Singh** | B.Tech. CSE (Artificial Intelligence & Machine Learning) |
+| 3 | 24BAI10011 | **Ishan Singh** | B.Tech. CSE (Artificial Intelligence & Machine Learning) |
+| 4 | 24MEI10117 | **Nitya Khandelwal** | Integrated M.Tech. (Software Engineering) |
+| 5 | 24BCY10409 | **Akshita Gurjar** | B.Tech. CSE (Cyber Security & Digital Forensics) |
+| 6 | 24BCG10088 | **Karan Ajmani** | B.Tech. CSE (Gaming Technology) |
 
 <br/>
 
@@ -43,12 +43,12 @@
 
 Certified that this project report titled **“SCAMPATROL: AN ADAPTIVE SERIOUS GAME PLATFORM FOR CITIZEN CYBER DEFENSE AND SOCIAL ENGINEERING THREAT MITIGATION”** is the bonafide work of:
 
-- **Harsh Mehrotra** (Reg. No: 23BCE10452)
-- **Siddharth Sharma** (Reg. No: 23BCE10219)
-- **Ishan Verma** (Reg. No: 23BCE10384)
-- **Nitya Saxena** (Reg. No: 23BCE10612)
-- **Akshita Joshi** (Reg. No: 23BCE10531)
-- **Karan Patel** (Reg. No: 23BCE10788)
+- **Harsh Mehrotra** (Reg. No: 24BAI10139)
+- **Siddharth Ranjan Singh** (Reg. No: 24BAI10125)
+- **Ishan Singh** (Reg. No: 24BAI10011)
+- **Nitya Khandelwal** (Reg. No: 24MEI10117)
+- **Akshita Gurjar** (Reg. No: 24BCY10409)
+- **Karan Ajmani** (Reg. No: 24BCG10088)
 
 who carried out the project work under my supervision for the course **Engineering Projects in Community Service (EPICS)** during the Academic Year 2026–2027.
 
@@ -90,12 +90,12 @@ We hereby declare that this report entitled **“SCAMPATROL: AN ADAPTIVE SERIOUS
 
 | Sl. No. | Register Number | Student Name | Signature | Date |
 | :---: | :---: | :--- | :---: | :---: |
-| 1 | 23BCE10452 | Harsh Mehrotra | ____________________ | 28/11/2026 |
-| 2 | 23BCE10219 | Siddharth Sharma | ____________________ | 28/11/2026 |
-| 3 | 23BCE10384 | Ishan Verma | ____________________ | 28/11/2026 |
-| 4 | 23BCE10612 | Nitya Saxena | ____________________ | 28/11/2026 |
-| 5 | 23BCE10531 | Akshita Joshi | ____________________ | 28/11/2026 |
-| 6 | 23BCE10788 | Karan Patel | ____________________ | 28/11/2026 |
+| 1 | 24BAI10139 | Harsh Mehrotra | ____________________ | 29/11/2026 |
+| 2 | 24BAI10125 | Siddharth Ranjan Singh | ____________________ | 29/11/2026 |
+| 3 | 24BAI10011 | Ishan Singh | ____________________ | 29/11/2026 |
+| 4 | 24MEI10117 | Nitya Khandelwal | ____________________ | 29/11/2026 |
+| 5 | 24BCY10409 | Akshita Gurjar | ____________________ | 29/11/2026 |
+| 6 | 24BCG10088 | Karan Ajmani | ____________________ | 29/11/2026 |
 
 ---
 
@@ -173,11 +173,11 @@ Pilot evaluations conducted across 120 diverse participant sessions revealed a s
 | | 4.4 Engagement, Retention, and Leaderboard Impact | 50 |
 | **5** | **Individual Contributions of Team Members** | **52** |
 | | 5.1 Harsh Mehrotra (Backend, Scoring, Leaderboard & Integration) | 52 |
-| | 5.2 Siddharth Sharma (Scenario Data Engineering & Validation) | 54 |
-| | 5.3 Ishan Verma (Adaptive AI Engine & Mistake Tracking) | 56 |
-| | 5.4 Nitya Saxena (Scenario Content Authoring & Dossiers) | 58 |
-| | 5.5 Akshita Joshi (Security Validation & Assessment Design) | 60 |
-| | 5.6 Karan Patel (Frontend Architecture & Gameplay Engine) | 62 |
+| | 5.2 Siddharth Ranjan Singh (Scenario Data Engineering & Handling) | 54 |
+| | 5.3 Ishan Singh (Adaptive AI Engine & Mistake Tracking) | 56 |
+| | 5.4 Nitya Khandelwal (Scenario Content Authoring & Dossiers) | 58 |
+| | 5.5 Akshita Gurjar (Security Validation & Test Design) | 60 |
+| | 5.6 Karan Ajmani (Frontend Architecture & Gameplay Engine) | 62 |
 | **6** | **Conclusion and Future Scope** | **64** |
 | | 6.1 Summary of Deliverables | 64 |
 | | 6.2 Societal & Community Impact | 65 |
@@ -745,17 +745,17 @@ To fulfill EPICS academic governance standards, the six multidisciplinary projec
 *Table 5.1. Team Task Allocation and Workload Breakdown Matrix.*
 | Member Name | Register No. | Primary Role / Domain | Major Software Modules Delivered |
 | :--- | :---: | :--- | :--- |
-| **Harsh Mehrotra** | 23BCE10452 | Backend, Scoring & Integration | FastAPI core, Leaderboard API, SQLite/ORM, Deployment |
-| **Siddharth Sharma** | 23BCE10219 | Scenario Data Engineering | JSON Schema design, data loader, database migrations |
-| **Ishan Verma** | 23BCE10384 | Adaptive AI Engine | Mistake tracker, category mastery logic, test suites |
-| **Nitya Saxena** | 23BCE10612 | Scenario Content Author | 12 Threat dossiers, realistic dialogues, takeaway tips |
-| **Akshita Joshi** | 23BCE10531 | Security Validation & Testing | Cybersecurity accuracy review, 3-tier diagnostic quiz |
-| **Karan Patel** | 23BCE10788 | Frontend & Gameplay Engine | React 18 SPA, Phaser 2D city, Comic UI, Leaderboard modal |
+| **Harsh Mehrotra** | 24BAI10139 | Backend, Scoring & Integration | FastAPI core, Leaderboard API, SQLite/ORM, Deployment |
+| **Siddharth Ranjan Singh** | 24BAI10125 | Scenario Data Engineering | JSON Schema design, data loader, database migrations |
+| **Ishan Singh** | 24BAI10011 | Adaptive AI Engine | Mistake tracker, category mastery logic, test suites |
+| **Nitya Khandelwal** | 24MEI10117 | Scenario Content Author | 12 Threat dossiers, realistic dialogues, takeaway tips |
+| **Akshita Gurjar** | 24BCY10409 | Security Validation & Testing | Cybersecurity accuracy review, 3-tier diagnostic quiz |
+| **Karan Ajmani** | 24BCG10088 | Frontend & Gameplay Engine | React 18 SPA, Phaser 2D city, Comic UI, Leaderboard modal |
 
 ---
 
 ### 5.1 Harsh Mehrotra — Backend, Scoring, Leaderboard & Integration
-*(Reg. No: 23BCE10452 | Workload Contribution: ~100% of Domain Deliverables)*
+*(Reg. No: 24BAI10139 | Workload Contribution: ~100% of Domain Deliverables)*
 
 **Detailed Technical Contributions:**
 1. **FastAPI Application Architecture:** Architected the complete asynchronous REST API backend in `backend/app/main.py` utilizing FastAPI and Pydantic v2. Configured CORS middleware, lifecycle hooks, and asynchronous database connections.
@@ -767,8 +767,8 @@ To fulfill EPICS academic governance standards, the six multidisciplinary projec
 
 ---
 
-### 5.2 Siddharth Sharma — Scenario Data Engineering & Handling
-*(Reg. No: 23BCE10219 | Workload Contribution: ~100% of Domain Deliverables)*
+### 5.2 Siddharth Ranjan Singh — Scenario Data Engineering & Handling
+*(Reg. No: 24BAI10125 | Workload Contribution: ~100% of Domain Deliverables)*
 
 **Detailed Technical Contributions:**
 1. **JSON Schema Architecture:** Formulated and standardized the unified JSON specification for scenario definition, establishing strict structural conventions for scenario IDs, district IDs, category enumerations, dialogue lines, multiple-choice alternatives, red flags, and pro-tips.
@@ -779,8 +779,8 @@ To fulfill EPICS academic governance standards, the six multidisciplinary projec
 
 ---
 
-### 5.3 Ishan Verma — Adaptive AI Engine & Mistake Tracking
-*(Reg. No: 23BCE10384 | Workload Contribution: ~100% of Domain Deliverables)*
+### 5.3 Ishan Singh — Adaptive AI Engine & Mistake Tracking
+*(Reg. No: 24BAI10011 | Workload Contribution: ~100% of Domain Deliverables)*
 
 **Detailed Technical Contributions:**
 1. **Adaptive Mistake-Tracking Engine (AMTE):** Designed and programmed the core algorithmic intelligence in `backend/app/services/adaptive_engine.py`. Created the computational data pipeline that aggregates historical player performance across each threat category.
@@ -791,8 +791,8 @@ To fulfill EPICS academic governance standards, the six multidisciplinary projec
 
 ---
 
-### 5.4 Nitya Saxena — Scenario Content Authoring & Dossiers
-*(Reg. No: 23BCE10612 | Workload Contribution: ~100% of Domain Deliverables)*
+### 5.4 Nitya Khandelwal — Scenario Content Authoring & Dossiers
+*(Reg. No: 24MEI10117 | Workload Contribution: ~100% of Domain Deliverables)*
 
 **Detailed Technical Contributions:**
 1. **The 12 High-Impact Scam Dossiers:** Researched, authored, and curated the complete curriculum of 12 real-world scam dossiers presented in `frontend/src/components/BlogScreen.tsx` and the core scenario database.
@@ -803,8 +803,8 @@ To fulfill EPICS academic governance standards, the six multidisciplinary projec
 
 ---
 
-### 5.5 Akshita Joshi — Security Validation & Test Design
-*(Reg. No: 23BCE10531 | Workload Contribution: ~100% of Domain Deliverables)*
+### 5.5 Akshita Gurjar — Security Validation & Test Design
+*(Reg. No: 24BCY10409 | Workload Contribution: ~100% of Domain Deliverables)*
 
 **Detailed Technical Contributions:**
 1. **Cybersecurity Accuracy & Policy Review:** Systematically reviewed every scenario, dialogue script, and explanation against Reserve Bank of India (RBI) notifications, TRAI telecom guidelines, and CERT-In advisories.
@@ -815,8 +815,8 @@ To fulfill EPICS academic governance standards, the six multidisciplinary projec
 
 ---
 
-### 5.6 Karan Patel — Frontend Architecture & Gameplay Engine
-*(Reg. No: 23BCE10788 | Workload Contribution: ~100% of Domain Deliverables)*
+### 5.6 Karan Ajmani — Frontend Architecture & Gameplay Engine
+*(Reg. No: 24BCG10088 | Workload Contribution: ~100% of Domain Deliverables)*
 
 **Detailed Technical Contributions:**
 1. **React 18 SPA & Vite Architecture:** Built the client application structure in `frontend/src/App.tsx`, implementing clean client-side screen routing across Landing, City Map, Diagnostic Quiz, Protect Yourself, Blog, and Admin views.
@@ -919,17 +919,17 @@ Building on Phase I, the future development roadmap includes:
 ```
 
 - **Name:** Harsh Mehrotra
-- **Register Number:** 23BCE10452
-- **Degree / Branch:** B.Tech. Computer Science & Engineering
+- **Register Number:** 24BAI10139
+- **Degree / Branch:** B.Tech. CSE (Artificial Intelligence & Machine Learning)
 - **Institution:** VIT Bhopal University, Bhopal, Madhya Pradesh
-- **Email:** `harshm10011@gmail.com`
+- **Email:** `harsh.mehrotra2024@vitbhopal.ac.in` / `harshm10011@gmail.com`
 - **Technical Competencies:** Python (FastAPI, Flask), JavaScript / TypeScript (React, Node.js), Asynchronous System Design, Relational Database Modeling (SQLAlchemy, PostgreSQL, SQLite), Cloud Deployment (Vercel, Docker).
 - **Role in EPICS Project:** **Backend Engineering, Live Leaderboard Architecture & System Integration**. Designed the FastAPI asynchronous REST API, built the authenticated scoring engine, implemented the guest-exclusion live global leaderboard, and managed GitHub repository deployment.
 - **Academic Profile:** Passionate about scalable web applications, distributed systems, and real-world applied software solutions. Actively involved in competitive programming and technical hackathons.
 
 ---
 
-### Member 2: Siddharth Sharma
+### Member 2: Siddharth Ranjan Singh
 
 ```
 +-------------------------------------------------------------+
@@ -939,18 +939,18 @@ Building on Phase I, the future development roadmap includes:
 +-------------------------------------------------------------+
 ```
 
-- **Name:** Siddharth Sharma
-- **Register Number:** 23BCE10219
-- **Degree / Branch:** B.Tech. Computer Science & Engineering
+- **Name:** Siddharth Ranjan Singh
+- **Register Number:** 24BAI10125
+- **Degree / Branch:** B.Tech. CSE (Artificial Intelligence & Machine Learning)
 - **Institution:** VIT Bhopal University, Bhopal, Madhya Pradesh
-- **Email:** `siddharth.sharma2023@vitbhopal.ac.in`
+- **Email:** `siddharth.singh2024@vitbhopal.ac.in`
 - **Technical Competencies:** Data Engineering, Python, JSON Schema Specification, SQL/Alembic Database Migrations, Unit Testing, API Data Validation.
 - **Role in EPICS Project:** **Scenario Data Engineering & Data Handling**. Established the standard JSON schema for threat scenarios, implemented automated database seeding loaders, authored data verification test suites, and managed relational schema evolution.
 - **Academic Profile:** Enthusiast in data pipelines, backend architecture, and schema optimization. Aims to specialize in large-scale database systems and data engineering.
 
 ---
 
-### Member 3: Ishan Verma
+### Member 3: Ishan Singh
 
 ```
 +-------------------------------------------------------------+
@@ -960,18 +960,18 @@ Building on Phase I, the future development roadmap includes:
 +-------------------------------------------------------------+
 ```
 
-- **Name:** Ishan Verma
-- **Register Number:** 23BCE10384
-- **Degree / Branch:** B.Tech. Computer Science & Engineering
+- **Name:** Ishan Singh
+- **Register Number:** 24BAI10011
+- **Degree / Branch:** B.Tech. CSE (Artificial Intelligence & Machine Learning)
 - **Institution:** VIT Bhopal University, Bhopal, Madhya Pradesh
-- **Email:** `ishan.verma2023@vitbhopal.ac.in`
+- **Email:** `ishan.singh2024@vitbhopal.ac.in`
 - **Technical Competencies:** Algorithm Design, Machine Learning Foundations, Python (NumPy, PyTest), Heuristic Recommendation Engines, Discrete Mathematics.
 - **Role in EPICS Project:** **Adaptive AI Engine & Mistake Tracking**. Designed and programmed the Adaptive Mistake-Tracking Engine (AMTE), formulated mathematical category mastery scoring, implemented dynamic 3-tier difficulty adjustment algorithms, and built validation test suites.
 - **Academic Profile:** Focused on intelligent systems, heuristic optimization, and adaptive user interfaces. Passionate about applying computational algorithms to human-centric challenges.
 
 ---
 
-### Member 4: Nitya Saxena
+### Member 4: Nitya Khandelwal
 
 ```
 +-------------------------------------------------------------+
@@ -981,18 +981,18 @@ Building on Phase I, the future development roadmap includes:
 +-------------------------------------------------------------+
 ```
 
-- **Name:** Nitya Saxena
-- **Register Number:** 23BCE10612
-- **Degree / Branch:** B.Tech. Computer Science & Engineering
+- **Name:** Nitya Khandelwal
+- **Register Number:** 24MEI10117
+- **Degree / Branch:** Integrated M.Tech. (Software Engineering)
 - **Institution:** VIT Bhopal University, Bhopal, Madhya Pradesh
-- **Email:** `nitya.saxena2023@vitbhopal.ac.in`
+- **Email:** `nitya.khandelwal2024@vitbhopal.ac.in`
 - **Technical Competencies:** Technical Content Authoring, Behavioral Threat Analysis, UX Research, Cyber Fraud Case Law, Information Architecture.
 - **Role in EPICS Project:** **Scenario Content Authoring & Threat Dossiers**. Researched and authored all 12 real-world scam dossiers, composed high-fidelity deceptive dialogue scripts simulating real fraud, created plausible distractor choices, and developed actionable pro-tip takeaways.
 - **Academic Profile:** Dedicated to bridging technology and user psychology. Interested in human-computer interaction (HCI), cyber forensics, and educational content design.
 
 ---
 
-### Member 5: Akshita Joshi
+### Member 5: Akshita Gurjar
 
 ```
 +-------------------------------------------------------------+
@@ -1002,18 +1002,18 @@ Building on Phase I, the future development roadmap includes:
 +-------------------------------------------------------------+
 ```
 
-- **Name:** Akshita Joshi
-- **Register Number:** 23BCE10531
-- **Degree / Branch:** B.Tech. Computer Science & Engineering
+- **Name:** Akshita Gurjar
+- **Register Number:** 24BCY10409
+- **Degree / Branch:** B.Tech. CSE (Cyber Security & Digital Forensics)
 - **Institution:** VIT Bhopal University, Bhopal, Madhya Pradesh
-- **Email:** `akshita.joshi2023@vitbhopal.ac.in`
+- **Email:** `akshita.gurjar2024@vitbhopal.ac.in`
 - **Technical Competencies:** Information Security, Regulatory Compliance (RBI, TRAI, CERT-In), Software Quality Assurance, Psychometric Assessment Design, Statistical Data Analysis.
 - **Role in EPICS Project:** **Security Validation & Test Design**. Audited all scenarios for cybersecurity accuracy, enforced zero-sensitive-data input policies, developed the 15-question 3-tier diagnostic pre/post assessment engine, and coordinated user pilot trials.
 - **Academic Profile:** Aspiring cybersecurity analyst with a strong focus on defensive security, policy compliance, and privacy-preserving application development.
 
 ---
 
-### Member 6: Karan Patel
+### Member 6: Karan Ajmani
 
 ```
 +-------------------------------------------------------------+
@@ -1023,11 +1023,11 @@ Building on Phase I, the future development roadmap includes:
 +-------------------------------------------------------------+
 ```
 
-- **Name:** Karan Patel
-- **Register Number:** 23BCE10788
-- **Degree / Branch:** B.Tech. Computer Science & Engineering
+- **Name:** Karan Ajmani
+- **Register Number:** 24BCG10088
+- **Degree / Branch:** B.Tech. CSE (Gaming Technology)
 - **Institution:** VIT Bhopal University, Bhopal, Madhya Pradesh
-- **Email:** `karan.patel2023@vitbhopal.ac.in`
+- **Email:** `karan.ajmani2024@vitbhopal.ac.in`
 - **Technical Competencies:** Frontend Web Development (React 18, Vite, TypeScript), Game Frameworks (Phaser.js, HTML5 Canvas 2D), Tailwind CSS, UI/UX Ergonomics, Web Performance Optimization.
 - **Role in EPICS Project:** **Frontend Engineering & Gameplay Engine**. Developed the complete React SPA client, integrated the Phaser 2D tile-based city simulation, crafted the comic-action visual theme, created mobile phone simulation mockups, and built responsive leaderboard modals.
 - **Academic Profile:** Passionate about game development, interactive graphics, and front-end user experience. Strives to combine visual storytelling with robust frontend engineering.
