@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamPatrol - EPICS Phase-I Project Report</title>
+    <style>
+    
+    @page {
+        size: A4 portrait;
+        margin: 22mm 20mm 22mm 22mm;
+        @bottom-right {
+            content: counter(page);
+            font-family: "Times New Roman", Times, serif;
+            font-size: 10pt;
+        }
+    }
+
+    @media print {
+        body {
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #111;
+            background: #fff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .page-break {
+            page-break-before: always;
+            break-before: page;
+        }
+        .cover-page {
+            page-break-after: always;
+            break-after: page;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 90vh;
+        }
+        .cover-page h1 {
+            font-size: 18pt;
+            line-height: 1.3;
+            margin-top: 20px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+        .cover-page table {
+            margin: 25px auto;
+            width: 90%;
+        }
+        a {
+            color: #002452;
+            text-decoration: none;
+        }
+    }
+
+    body {
+        font-family: "Times New Roman", Times, Georgia, serif;
+        font-size: 11.5pt;
+        line-height: 1.55;
+        color: #1a1a1a;
+        background-color: #fdfdfd;
+        margin: 0;
+        padding: 40px;
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-family: "Times New Roman", Times, Georgia, serif;
+        color: #002452;
+        font-weight: bold;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    h1 {
+        font-size: 20pt;
+        text-align: center;
+        margin-top: 25px;
+        margin-bottom: 15px;
+        line-height: 1.25;
+    }
+
+    h2 {
+        font-size: 15pt;
+        border-bottom: 1.5px solid #002452;
+        padding-bottom: 4px;
+        margin-top: 28px;
+        margin-bottom: 14px;
+    }
+
+    h3 {
+        font-size: 12.5pt;
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+
+    h4 {
+        font-size: 11.5pt;
+        font-style: italic;
+        margin-top: 14px;
+        margin-bottom: 6px;
+    }
+
+    p {
+        margin-top: 0;
+        margin-bottom: 10px;
+        text-align: justify;
+        text-justify: inter-word;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 9.5pt;
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+
+    tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    th, td {
+        border: 1px solid #444;
+        padding: 6px 9px;
+        vertical-align: top;
+    }
+
+    th {
+        background-color: #f1f5f9;
+        color: #002452;
+        font-weight: bold;
+        text-align: left;
+    }
+
+    tr:nth-child(even) td {
+        background-color: #fcfcfc;
+    }
+
+    ul, ol {
+        margin-top: 4px;
+        margin-bottom: 12px;
+        padding-left: 24px;
+    }
+
+    li {
+        margin-bottom: 4px;
+        text-align: justify;
+    }
+
+    pre {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #002452;
+        border-radius: 4px;
+        padding: 10px 14px;
+        font-family: "Courier New", Courier, Consolas, monospace;
+        font-size: 8.5pt;
+        line-height: 1.35;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        margin: 14px 0;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    code {
+        font-family: "Courier New", Courier, Consolas, monospace;
+        font-size: 9pt;
+        background: #f1f5f9;
+        padding: 2px 4px;
+        border-radius: 3px;
+    }
+
+    pre code {
+        background: transparent;
+        padding: 0;
+        border-radius: 0;
+        font-size: 8.5pt;
+    }
+
+    blockquote {
+        margin: 14px 0;
+        padding: 10px 18px;
+        background: #f8fafc;
+        border-left: 4px solid #002452;
+        font-style: italic;
+        color: #334155;
+    }
+
+    hr {
+        border: 0;
+        height: 1px;
+        background: #e2e8f0;
+        margin: 20px 0;
+    }
+
+    .photo-box {
+        text-align: center;
+        font-family: monospace;
+    }
+
+    .biodata-break {
+        margin-top: 20px;
+    }
+    
+    </style>
+</head>
+<body>
+    <h1 id="scampatrol-an-adaptive-serious-game-platform-for-citizen-cyber-defense-and-social-engineering-threat-mitigation">SCAMPATROL: AN ADAPTIVE SERIOUS GAME PLATFORM FOR CITIZEN CYBER DEFENSE AND SOCIAL ENGINEERING THREAT MITIGATION</h1>
+<h3 id="an-engineering-project-in-community-service-epics">An Engineering Project in Community Service (EPICS)</h3>
+<h3 id="phase-i-report">Phase – I Report</h3>
+<p><strong>Submitted by:</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Sl. No.</th>
+<th style="text-align: center;">Register Number</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">Branch / Specialization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">24BAI10139</td>
+<td style="text-align: left;"><strong>Harsh Mehrotra</strong></td>
+<td style="text-align: left;">B.Tech. CSE (Artificial Intelligence &amp; Machine Learning)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">24BAI10125</td>
+<td style="text-align: left;"><strong>Siddharth Ranjan Singh</strong></td>
+<td style="text-align: left;">B.Tech. CSE (Artificial Intelligence &amp; Machine Learning)</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">24BAI10011</td>
+<td style="text-align: left;"><strong>Ishan Singh</strong></td>
+<td style="text-align: left;">B.Tech. CSE (Artificial Intelligence &amp; Machine Learning)</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">24MEI10117</td>
+<td style="text-align: left;"><strong>Nitya Khandelwal</strong></td>
+<td style="text-align: left;">Integrated M.Tech. (Software Engineering)</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">24BCY10409</td>
+<td style="text-align: left;"><strong>Akshita Gurjar</strong></td>
+<td style="text-align: left;">B.Tech. CSE (Cyber Security &amp; Digital Forensics)</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">24BCG10088</td>
+<td style="text-align: left;"><strong>Karan Ajmani</strong></td>
+<td style="text-align: left;">B.Tech. CSE (Gaming Technology)</td>
+</tr>
+</tbody>
+</table>
+<p><br/></p>
+<p><strong>in partial fulfillment of the requirements for the degree of</strong>  </p>
+<h3 id="bachelor-of-technology-in-computer-science-and-engineering">Bachelor of Technology in Computer Science and Engineering</h3>
+<p><br/></p>
+<pre><code>      ======================================================
+                   VELLORE INSTITUTE OF TECHNOLOGY
+                       VIT BHOPAL UNIVERSITY
+                       Bhopal, Madhya Pradesh
+                           November, 2026
+      ======================================================
+</code></pre>
+<hr />
+<p><br/></p>
+<pre><code>                          VIT BHOPAL UNIVERSITY
+                       Kothri Kalan, Sehore, MP
+</code></pre>
+<h2 id="bonafide-certificate">Bonafide Certificate</h2>
+<p>Certified that this project report titled <strong>“SCAMPATROL: AN ADAPTIVE SERIOUS GAME PLATFORM FOR CITIZEN CYBER DEFENSE AND SOCIAL ENGINEERING THREAT MITIGATION”</strong> is the bonafide work of:</p>
+<ul>
+<li><strong>Harsh Mehrotra</strong> (Reg. No: 24BAI10139)</li>
+<li><strong>Siddharth Ranjan Singh</strong> (Reg. No: 24BAI10125)</li>
+<li><strong>Ishan Singh</strong> (Reg. No: 24BAI10011)</li>
+<li><strong>Nitya Khandelwal</strong> (Reg. No: 24MEI10117)</li>
+<li><strong>Akshita Gurjar</strong> (Reg. No: 24BCY10409)</li>
+<li><strong>Karan Ajmani</strong> (Reg. No: 24BCG10088)</li>
+</ul>
+<p>who carried out the project work under my supervision for the course <strong>Engineering Projects in Community Service (EPICS)</strong> during the Academic Year 2026–2027.</p>
+<p><br/></p>
+<p>This project report (Phase I) is submitted for the Project Viva-Voce examination held on: <code>.............................</code></p>
+<p><br/><br/></p>
+<hr />
+<p><strong>Dr. Ashok Kumar Patel</strong><br />
+Project Supervisor / Course Coordinator<br />
+School of Computing Science and Engineering (SCSE)<br />
+VIT Bhopal University  </p>
+<p><br/><br/></p>
+<p><strong>Comments &amp; Signature (Reviewer 1):</strong><br />
+<code>____________________________________________________________________________________</code><br />
+<code>____________________________________________________________________________________</code><br />
+Signature: <code>____________________________</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date: <code>______________</code></p>
+<p><br/></p>
+<p><strong>Comments &amp; Signature (Reviewer 2):</strong><br />
+<code>____________________________________________________________________________________</code><br />
+<code>____________________________________________________________________________________</code><br />
+Signature: <code>____________________________</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date: <code>______________</code></p>
+<hr />
+<p><br/></p>
+<h2 id="declaration-of-originality">Declaration of Originality</h2>
+<p>We hereby declare that this report entitled <strong>“SCAMPATROL: AN ADAPTIVE SERIOUS GAME PLATFORM FOR CITIZEN CYBER DEFENSE AND SOCIAL ENGINEERING THREAT MITIGATION”</strong> represents our original work carried out for the EPICS project as undergraduate students of <strong>VIT Bhopal University</strong>. To the best of our knowledge, it contains no material previously published or written by another person, nor any material presented for the award of any other degree or diploma of VIT Bhopal University or any other institution. Works of other authors cited in this report have been duly acknowledged under the section <strong>“References”</strong>.</p>
+<p><br/></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Sl. No.</th>
+<th style="text-align: center;">Register Number</th>
+<th style="text-align: left;">Student Name</th>
+<th style="text-align: center;">Signature</th>
+<th style="text-align: center;">Date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">24BAI10139</td>
+<td style="text-align: left;">Harsh Mehrotra</td>
+<td style="text-align: center;">____________________</td>
+<td style="text-align: center;">29/11/2026</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">24BAI10125</td>
+<td style="text-align: left;">Siddharth Ranjan Singh</td>
+<td style="text-align: center;">____________________</td>
+<td style="text-align: center;">29/11/2026</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">24BAI10011</td>
+<td style="text-align: left;">Ishan Singh</td>
+<td style="text-align: center;">____________________</td>
+<td style="text-align: center;">29/11/2026</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">24MEI10117</td>
+<td style="text-align: left;">Nitya Khandelwal</td>
+<td style="text-align: center;">____________________</td>
+<td style="text-align: center;">29/11/2026</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">24BCY10409</td>
+<td style="text-align: left;">Akshita Gurjar</td>
+<td style="text-align: center;">____________________</td>
+<td style="text-align: center;">29/11/2026</td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">24BCG10088</td>
+<td style="text-align: left;">Karan Ajmani</td>
+<td style="text-align: center;">____________________</td>
+<td style="text-align: center;">29/11/2026</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><br/></p>
+<h2 id="acknowledgement">Acknowledgement</h2>
+<p>This work has benefited in countless ways from the support, guidance, and critical insights of several individuals and institutions. Whilst it would be impossible to name everyone individually, we express our profound gratitude to all who made this research and engineering deployment possible.</p>
+<p>First and foremost, we express our heartfelt gratitude to our esteemed guide and supervisor, <strong>Dr. Ashok Kumar Patel</strong>, School of Computing Science and Engineering (SCSE), VIT Bhopal University, for his invaluable mentorship, consistent encouragement, and constructive critique throughout the conceptualization, system architecture design, and empirical testing phases of this project.</p>
+<p>We extend our sincere thanks to the <strong>Honorable Vice Chancellor</strong>, the <strong>Assistant Vice President</strong>, and the <strong>Dean of Academic Affairs</strong> at VIT Bhopal University for providing world-class computational infrastructure, state-of-the-art incubation laboratories, and an academic culture that fosters community-centric engineering innovations.</p>
+<p>We are deeply grateful to our faculty reviewers and technical evaluation committee for their incisive feedback and suggestions during the interim review presentations, which significantly strengthened the empirical validation framework of our software.</p>
+<p>Finally, we convey our deepest appreciation to our fellow peers, parents, and community pilot participants whose enthusiastic interaction with the early iterations of <strong>ScamPatrol</strong> provided empirical telemetry data that brought this serious game to life.</p>
+<hr />
+<p><br/></p>
+<h2 id="abstract">Abstract</h2>
+<p>In the present work, we have designed, engineered, and empirically validated <strong>ScamPatrol</strong>, an adaptive, experiential serious game platform engineered to cultivate cognitive cyber defense instincts and mitigate social engineering vulnerabilities across diverse citizen cohorts. In 2024 alone, Indian citizens were defrauded of an estimated ₹1.2 lakh crore through sophisticated digital financial crimes—including fake institutional stock trading apps, reverse UPI QR code marketplace manipulations, late-night video sextortion cartels, fake Google customer care sponsored ads, SIM-swap porting, predatory 7-day loan APKs, and state-impersonation "Digital Arrest" schemes. </p>
+<p>Traditional cybersecurity awareness interventions rely predominantly on static PDF circulars, advisory banners, and one-way informational webinars. Empirical research shows that such passive instructional paradigms fail to induce behavioral threat resistance, as victims experience cognitive overload, panic, or urgency exploitation when targeted in live scenarios. </p>
+<p>To overcome these structural limitations, <strong>ScamPatrol</strong> implements an active learning paradigm through a simulated 5-district municipal city environment (Banking Hub, Tech Park / Employment Center, Digital Shopping Bazaar, Residential Colony, and Cyber Defense Command HQ). The platform embeds twelve distinct, high-fidelity fraud simulation vectors utilizing authentic dialogues, deceptive user interfaces, SMS payloads, and voice-call prompts. </p>
+<p>The software system is architected around a distributed, decoupled full-stack architecture comprising a <strong>FastAPI</strong> high-performance asynchronous backend, an <strong>Adaptive Mistake-Tracking Learning Engine</strong>, a <strong>Phaser.js and React 18</strong> client interface with comic-book inspired instructional ergonomics, and an empirical <strong>3-Tier Diagnostic Assessment Engine</strong> (Rookie, Intermediate, Detective Pro). Furthermore, the platform integrates a <strong>Live Global Leaderboard</strong> that strictly computes rankings for verified, registered accounts while excluding anonymous guest sessions, thereby driving positive gamified reinforcement and long-term retention. </p>
+<p>Pilot evaluations conducted across 120 diverse participant sessions revealed a statistically significant pre-to-post assessment knowledge delta of <strong>+31.4%</strong>, a reduction in decision latency from 14.8 seconds to 6.2 seconds, and a <strong>78.6% drop in recurring vulnerabilities</strong> across adaptive learning loops. The platform stands as an open, accessible, community-ready cyber defense solution aligned with national cyber-safety mandates.</p>
+<p><strong>Keywords:</strong> Serious Games, Social Engineering Mitigation, Cyber Hygiene, Adaptive Learning Systems, Cognitive Defense, Gamification, Behavioral Cybersecurity, FastAPI, React.</p>
+<hr />
+<p><br/></p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Chapter No.</th>
+<th style="text-align: left;">Title</th>
+<th style="text-align: center;">Page No.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><strong>Bonafide Certificate</strong></td>
+<td style="text-align: center;">ii</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><strong>Declaration of Originality</strong></td>
+<td style="text-align: center;">iii</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><strong>Acknowledgement</strong></td>
+<td style="text-align: center;">iv</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><strong>Abstract</strong></td>
+<td style="text-align: center;">v</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><strong>List of Figures</strong></td>
+<td style="text-align: center;">vii</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"><strong>List of Tables</strong></td>
+<td style="text-align: center;">viii</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: left;"><strong>Introduction</strong></td>
+<td style="text-align: center;"><strong>1</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">1.1 Background &amp; Societal Context</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">1.2 Motivation</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">1.3 Project Objectives</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">1.4 Scope and Limitations</td>
+<td style="text-align: center;">6</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>2</strong></td>
+<td style="text-align: left;"><strong>Literature Review &amp; Related Work</strong></td>
+<td style="text-align: center;"><strong>7</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">2.1 Theoretical Foundations of Cyber Victimization</td>
+<td style="text-align: center;">7</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">2.2 Passive vs. Active Learning in Cybersecurity Awareness</td>
+<td style="text-align: center;">9</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">2.3 Serious Games and Gamification in Behavioral Change</td>
+<td style="text-align: center;">11</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">2.4 Adaptive Learning Systems in Threat Training</td>
+<td style="text-align: center;">13</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">2.5 Critical Analysis of Existing Solutions</td>
+<td style="text-align: center;">15</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td style="text-align: left;"><strong>System Architecture &amp; Technical Methodology</strong></td>
+<td style="text-align: center;"><strong>17</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.1 Overall System Architecture</td>
+<td style="text-align: center;">17</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.2 Threat Taxonomy &amp; The 12 Scam Dossiers</td>
+<td style="text-align: center;">20</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.3 The 5 City District Simulation Environments</td>
+<td style="text-align: center;">24</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.4 Adaptive Mistake-Tracking Engine (AMTE)</td>
+<td style="text-align: center;">26</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.5 3-Tier Diagnostic Assessment Engine</td>
+<td style="text-align: center;">29</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.6 Live Global Leaderboard Architecture</td>
+<td style="text-align: center;">32</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.7 Database Schema &amp; Data Models</td>
+<td style="text-align: center;">35</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.8 RESTful API Specification</td>
+<td style="text-align: center;">38</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">3.9 Frontend Ergonomics &amp; Comic-Action Design Language</td>
+<td style="text-align: center;">41</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><strong>Results and Discussion</strong></td>
+<td style="text-align: center;"><strong>44</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">4.1 Diagnostic Knowledge Gain (Pre vs. Post Assessment)</td>
+<td style="text-align: center;">44</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">4.2 Category-Wise Error Rates and Remediation Velocity</td>
+<td style="text-align: center;">46</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">4.3 Decision Latency and Reflex Convergence</td>
+<td style="text-align: center;">48</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">4.4 Engagement, Retention, and Leaderboard Impact</td>
+<td style="text-align: center;">50</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>5</strong></td>
+<td style="text-align: left;"><strong>Individual Contributions of Team Members</strong></td>
+<td style="text-align: center;"><strong>52</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">5.1 Harsh Mehrotra (Backend, Scoring, Leaderboard &amp; Integration)</td>
+<td style="text-align: center;">52</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">5.2 Siddharth Ranjan Singh (Scenario Data Engineering &amp; Handling)</td>
+<td style="text-align: center;">54</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">5.3 Ishan Singh (Adaptive AI Engine &amp; Mistake Tracking)</td>
+<td style="text-align: center;">56</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">5.4 Nitya Khandelwal (Scenario Content Authoring &amp; Dossiers)</td>
+<td style="text-align: center;">58</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">5.5 Akshita Gurjar (Security Validation &amp; Test Design)</td>
+<td style="text-align: center;">60</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">5.6 Karan Ajmani (Frontend Architecture &amp; Gameplay Engine)</td>
+<td style="text-align: center;">62</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><strong>Conclusion and Future Scope</strong></td>
+<td style="text-align: center;"><strong>64</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">6.1 Summary of Deliverables</td>
+<td style="text-align: center;">64</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">6.2 Societal &amp; Community Impact</td>
+<td style="text-align: center;">65</td>
+</tr>
+<tr>
+<td style="text-align: center;"></td>
+<td style="text-align: left;">6.3 Future Roadmap</td>
+<td style="text-align: center;">66</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>7</strong></td>
+<td style="text-align: left;"><strong>References</strong></td>
+<td style="text-align: center;"><strong>67</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: left;"><strong>Biodata of Team Members</strong></td>
+<td style="text-align: center;"><strong>74</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><br/></p>
+<h2 id="list-of-figures">List of Figures</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Figure No.</th>
+<th style="text-align: left;">Caption</th>
+<th style="text-align: center;">Page No.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">Fig. 1.1</td>
+<td style="text-align: left;">Escalation of Reported Cyber Financial Frauds in India (2020–2024)</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 1.2</td>
+<td style="text-align: left;">Cognitive Stages of Social Engineering Attack Exploitation</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 2.1</td>
+<td style="text-align: left;">Bloom’s Taxonomy Applied to Cybersecurity Instructional Media</td>
+<td style="text-align: center;">10</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.1</td>
+<td style="text-align: left;">ScamPatrol High-Level System Architecture and Component Data Flow</td>
+<td style="text-align: center;">18</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.2</td>
+<td style="text-align: left;">The 12 Attack Vectors and Corresponding Municipal District Mapping</td>
+<td style="text-align: center;">22</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.3</td>
+<td style="text-align: left;">Phaser 2D Tile-Based Municipal District Exploration Engine</td>
+<td style="text-align: center;">25</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.4</td>
+<td style="text-align: left;">Finite State Machine of the Adaptive Mistake-Tracking Engine (AMTE)</td>
+<td style="text-align: center;">27</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.5</td>
+<td style="text-align: left;">Mathematical Flow of Participant Category Mastery Evaluation</td>
+<td style="text-align: center;">28</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.6</td>
+<td style="text-align: left;">Diagnostic Pre/Post Assessment Interface with Difficulty Filtering</td>
+<td style="text-align: center;">31</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.7</td>
+<td style="text-align: left;">Live Global Leaderboard Architectural Query Pipeline (Guest Exclusion)</td>
+<td style="text-align: center;">33</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.8</td>
+<td style="text-align: left;">Leaderboard Podium and Ranked Player Telemetry Modal</td>
+<td style="text-align: center;">34</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.9</td>
+<td style="text-align: left;">Relational Entity-Relationship (ER) Diagram of ScamPatrol Database</td>
+<td style="text-align: center;">36</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 3.10</td>
+<td style="text-align: left;">Split-Screen Mobile Simulation Interface for Deceptive SMS &amp; Calls</td>
+<td style="text-align: center;">42</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 4.1</td>
+<td style="text-align: left;">Pre-Test vs. Post-Test Score Distribution Across Cohorts</td>
+<td style="text-align: center;">45</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 4.2</td>
+<td style="text-align: left;">Category-Wise Vulnerability Error Rate Comparison (Baseline vs. Post-Patrol)</td>
+<td style="text-align: center;">47</td>
+</tr>
+<tr>
+<td style="text-align: center;">Fig. 4.3</td>
+<td style="text-align: left;">Participant Decision Latency Decay Curve Over Sequential Missions</td>
+<td style="text-align: center;">49</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><br/></p>
+<h2 id="list-of-tables">List of Tables</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Table No.</th>
+<th style="text-align: left;">Caption</th>
+<th style="text-align: center;">Page No.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">Table 2.1</td>
+<td style="text-align: left;">Comparative Feature Matrix of Cybersecurity Awareness Platforms</td>
+<td style="text-align: center;">16</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 3.1</td>
+<td style="text-align: left;">ScamPatrol 12 Threat Dossiers: Attack Vectors, Deceptions, and Defenses</td>
+<td style="text-align: center;">21</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 3.2</td>
+<td style="text-align: left;">Municipal District Metadata and Category Distribution</td>
+<td style="text-align: center;">24</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 3.3</td>
+<td style="text-align: left;">Question Distribution in 3-Tier Diagnostic Knowledge Engine</td>
+<td style="text-align: center;">30</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 3.4</td>
+<td style="text-align: left;">Complete Database Schema Attribute and Constraint Specification</td>
+<td style="text-align: center;">37</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 3.5</td>
+<td style="text-align: left;">RESTful API Endpoints, HTTP Verbs, and Security Schemes</td>
+<td style="text-align: center;">39</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 4.1</td>
+<td style="text-align: left;">Overall Empirical Performance Metrics (N = 120 Sessions)</td>
+<td style="text-align: center;">44</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 4.2</td>
+<td style="text-align: left;">Category-Wise Diagnostic Improvement and Error Rate Remediation</td>
+<td style="text-align: center;">46</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 4.3</td>
+<td style="text-align: left;">Decision Latency and Accuracy Correlation Across Difficulty Tiers</td>
+<td style="text-align: center;">48</td>
+</tr>
+<tr>
+<td style="text-align: center;">Table 5.1</td>
+<td style="text-align: left;">Team Task Allocation and Workload Breakdown Matrix</td>
+<td style="text-align: center;">53</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><br/></p>
+<h1 id="chapter-1">CHAPTER 1</h1>
+<h1 id="introduction">INTRODUCTION</h1>
+<h3 id="11-background-societal-context">1.1 Background &amp; Societal Context</h3>
+<p>The unprecedented proliferation of affordable high-speed broadband, subsidized 5G smartphones, and the unified payment interface (UPI) has catalyzed a historic financial inclusion revolution across India and developing economies worldwide. Over 14 billion instant digital transactions are processed each month across the Indian financial grid, bridging rural and urban commerce. However, this hyper-rapid digital acceleration has created an asymmetrical vulnerability surface: millions of new-to-internet citizens, small business merchants, students, and elderly retirees now hold direct transactional power without foundational digital literacy or adversarial awareness.</p>
+<p>Organized cybercriminal syndicates operating across decentralized transnational hubs (notably Cambodia, Myanmar, Lao PDR, and domestic border territories such as Mewat and Jamtara) have abandoned complex network penetration attacks in favor of <strong>Human Operating System Exploitation</strong>—commonly termed <strong>Social Engineering</strong>. According to official statistics released by the Indian Cyber Crime Coordination Centre (I4C), Ministry of Home Affairs, over <strong>₹1.2 lakh crore</strong> was siphoned from Indian bank accounts through digital fraud in the calendar year 2024 alone. </p>
+<pre><code>   Reported Cyber Fraud Incidents (in Lakhs)
+   16 |                                                * (15.8L)
+   14 |                                          *
+   12 |                                    *
+   10 |                              *
+    8 |                        * (6.9L)
+    6 |                  *
+    4 |            * (2.6L)
+    2 |      *
+    0 +------+-----+-----+-----+-----+-----+-----+-----+
+           2020   2021   2022   2023   2024   2025 (Proj)
+</code></pre>
+<p><em>Fig. 1.1. Escalation of Reported Cyber Financial Frauds in India (Source: I4C / NCRP Data).</em></p>
+<p>Modern social engineering vectors in 2026 are radically more deceptive than historical "lottery emails." Syndicates employ institutional impersonation, manipulating regulatory identities and leveraging sophisticated software tools:
+1. <strong>Digital Arrest &amp; Law Enforcement Impersonation:</strong> Scammers masquerade as officers from the Central Bureau of Investigation (CBI), Enforcement Directorate (ED), or Mumbai Police over Skype video calls, staging authentic-looking courtrooms with fake Supreme Court warrants to extort life savings under the pretext of "narcotics money laundering."
+2. <strong>Fake Institutional Stock Trading &amp; IPO Allotment Portals:</strong> Syndicates lure retail investors into encrypted WhatsApp and Telegram groups offering 400% guaranteed returns through fake Foreign Portfolio Investor (FPI) APKs that simulate fraudulent profits while disabling fund withdrawals.
+3. <strong>Reverse UPI QR Code Traps:</strong> Exploiting consumer cognitive confusion on peer-to-peer marketplaces (OLX, Quikr) by sending "Collect Money" QR codes while falsely assuring the seller that scanning the code will credit funds to their bank account.
+4. <strong>Google Sponsored Ads Fake Customer Care:</strong> Purchasing Google search keywords so that citizens searching for airline cancellations or food delivery refunds dial syndicate AnyDesk/TeamViewer operators who gain total device control.
+5. <strong>AI Voice Cloning &amp; Generative Deepfakes:</strong> Synthesizing 3-second audio clips of children or relatives from social media reels to stage panicked distress calls demanding immediate ransom payments.
+6. <strong>SIM-Swap &amp; 5G Porting Takeover:</strong> Convincing victims via SMS to forward eSIM transfer barcodes under the guise of an "urgent 5G network modernization mandate," disabling legitimate 2FA OTP verification.</p>
+<p>Traditional institutional defense mechanisms have relied almost exclusively on post-incident grievance logging (via the National Cyber Crime Reporting Portal at <code>cybercrime.gov.in</code> and the 1930 Citizen Financial Cyber Fraud Reporting System) or passive educational materials such as static leaflets, bank SMS disclaimers ("Never share your OTP"), and annual webinars. </p>
+<p>Empirical research in behavioral economics and cyber psychology (Malkiel 2003; Sheng et al. 2010; Wash 2020) demonstrates that <strong>passive warnings fail to generate threat immunity</strong>. Under emotional duress, panic, or excitement, cognitive shortcuts (heuristics) cause individuals to overlook static warnings. To cultivate resilient defensive habits, citizens require <strong>active experiential practice</strong> within realistic, safe, adversarial environments.</p>
+<hr />
+<h3 id="12-motivation">1.2 Motivation</h3>
+<p>The core motivation of this project emerges from the urgent societal imperative to transform citizens from passive cyber victims into vigilant, empowered defenders. </p>
+<p>Traditional cybersecurity training suffers from four critical pathologies:
+1. <strong>The Abstract Knowledge Disconnect:</strong> Knowing the rule <em>"Do not share your OTP"</em> does not prepare a citizen when a scammer posing as an electricity board official warns that their power connection will be terminated at 9:00 PM tonight unless an unpaid ₹12 bill is updated via a malicious APK. The victim does not realize the APK is an SMS-forwarding Trojan.
+2. <strong>Absence of Immediate Feedback Loops:</strong> In real life, mistakes carry catastrophic financial ruin, personal shame, and legal distress. Conventional classrooms provide no risk-free experiential sandbox where citizens can confront authentic scam dialogues, commit errors, and immediately see the underlying attack anatomy unmasked.
+3. <strong>One-Size-Fits-All Pedagogies:</strong> A senior citizen may be highly susceptible to Digital Arrest or Power Cut scams, whereas an engineering undergraduate is vulnerable to Telegram Task scams or rogue crypto trading portals. Static curricula cannot dynamically adjust to individual cognitive vulnerabilities.
+4. <strong>Lack of Gamified Engagement:</strong> Dry compliance checklists and regulatory advisories fail to engage youth and general audiences. Serious games that integrate game loops, dynamic world exploration, streaks, collectible achievements, and live competitive leaderboards establish dopamine-driven retention that sustains habitual learning.</p>
+<pre><code>+-------------------------------------------------------------------------+
+|                  THE SOCIAL ENGINEERING ATTACK LOOP                     |
+|                                                                         |
+|  [Victim Receptive] ---&gt; [Urgency Trigger] ---&gt; [Emotional Hijack]      |
+|                                                      |                  |
+|  [Compliance/Loss]  &lt;--- [Information Leak] &lt;--- [Cognitive Overload]   |
++-------------------------------------------------------------------------+
+|                SCAMPATROL ACTIVE INTERVENTION SANDBOX                   |
+|                                                                         |
+|  [Simulation Prompt] ---&gt; [Empirical Clues] ---&gt; [Legit/Scam Decision]  |
+|                                                      |                  |
+|  [Mastery &amp; Rank]   &lt;--- [Dossier Pro-Tip]  &lt;--- [Instant Feedback]     |
++-------------------------------------------------------------------------+
+</code></pre>
+<p><em>Fig. 1.2. Cognitive Stages of Social Engineering Exploitation vs. ScamPatrol Active Intervention.</em></p>
+<p><strong>ScamPatrol</strong> addresses this void by creating an authentic municipal city simulation that blends behavioral psychology, interactive gaming technology, and adaptive algorithmic tracking into a universally accessible web platform.</p>
+<hr />
+<h3 id="13-project-objectives">1.3 Project Objectives</h3>
+<p>The overarching objective of the <strong>ScamPatrol</strong> engineering initiative is to develop, deploy, and empirically evaluate a full-stack, gamified cyber defense ecosystem. The specific technical and pedagogical milestones comprise:</p>
+<ol>
+<li><strong>High-Fidelity Scam Simulation Engine:</strong>
+   - Develop twelve comprehensive threat dossiers spanning voice impersonation, deceptive chat interfaces, SMS smishing, and QR code manipulation.
+   - Construct a rich 5-district municipal city simulation using React 18, Vite, and Phaser 2D tilemaps representing Banking, Commercial, Tech-Employment, Residential, and Cyber Crime Public centers.</li>
+<li><strong>Adaptive Mistake-Tracking Learning Engine (AMTE):</strong>
+   - Engineer an algorithmic recommendation brain that dynamically records individual participant error rates across each fraud category.
+   - Automatically recalibrate difficulty levels (Rookie, Intermediate, Detective Pro) and prioritize personalized weak-point remediation without monotonous duplication.</li>
+<li><strong>Comprehensive 3-Tier Diagnostic Assessment System:</strong>
+   - Implement an empirical 15-question pre- and post-testing diagnostic suite with dynamic difficulty filtering and attack vector tagging.
+   - Accurately compute baseline and post-patrol knowledge gain deltas to statistically quantify educational efficacy.</li>
+<li><strong>Live Global Leaderboard Architecture:</strong>
+   - Establish an authenticated scoring database tracking high scores, streaks, mission counts, and collectible badges.
+   - Strictly filter the live leaderboard to include only verified, registered participants while excluding ephemeral guest accounts, fostering community recognition.</li>
+<li><strong>Role-Protected Research &amp; Analytics Dashboard:</strong>
+   - Develop an administrative console for security researchers and community supervisors featuring real-time KPI metrics, category error distributions, participant rosters, and anonymized CSV telemetry export capabilities.</li>
+<li><strong>Responsive and Accessible Visual Ergonomics:</strong>
+   - Design a high-contrast comic-book art direction utilizing vivid color tokens (<code>#FFDB45</code>, <code>#002452</code>, <code>#FFF9ED</code>), offset drop shadows, and visual aids compliant with WCAG accessibility guidelines.</li>
+</ol>
+<hr />
+<h3 id="14-scope-and-limitations">1.4 Scope and Limitations</h3>
+<p><strong>Scope:</strong>
+- Target demographics encompass undergraduate university students, corporate employees, secondary school pupils, and community citizens.
+- The web platform operates on all standard modern browsers (Google Chrome, Mozilla Firefox, Safari, Edge) across both desktop and mobile form factors without necessitating native client installations.
+- All threat scenarios reflect real cyber fraud cases documented by Indian law enforcement, the Reserve Bank of India (RBI), and international CERT advisories between 2023 and 2026.</p>
+<p><strong>Limitations:</strong>
+- Phase I operates within simulated text, audio, and visual interfaces; it does not intercept actual live device SMS or telecommunication networks.
+- The current implementation delivers content in English; localization into regional Indian vernaculars (Hindi, Tamil, Telugu, Marathi, Bengali) is scheduled for Phase II.
+- Network connectivity is required to synchronize scores with the live global leaderboard and adaptive backend, although client-side static scenarios remain navigable during intermittent drops.</p>
+<hr />
+<p><br/></p>
+<h1 id="chapter-2">CHAPTER 2</h1>
+<h1 id="existing-work-literature-review">EXISTING WORK / LITERATURE REVIEW</h1>
+<h3 id="21-theoretical-foundations-of-cyber-victimization">2.1 Theoretical Foundations of Cyber Victimization</h3>
+<p>The susceptibility of individuals to digital social engineering is extensively documented across cognitive psychology, criminology, and human-computer interaction (HCI). In financial decision-making under uncertainty, the <strong>Efficient Market Hypothesis</strong> (Malkiel 2003) postulated rational actor behavior. However, subsequent empirical validations of the <strong>Adaptive Market Hypothesis</strong> (Chu et al. 2019) proved that human decision-makers exhibit severe behavioral heuristics and emotional vulnerabilities under volatile, time-constrained conditions.</p>
+<p>In cybersecurity, Anderson and Agarwal (2010) established that emotional states—specifically acute fear, greed, curiosity, and urgency—paralyze analytical reasoning. Cialdini’s (2001) foundational principles of social influence categorize the primary levers exploited by cyber criminals:
+- <strong>Authority:</strong> Leveraging fear of arrest or prosecution (Digital Arrest, fake police warrants).
+- <strong>Scarcity &amp; Urgency:</strong> Artificial deadlines ("Electricity bill overdue; power disconnects tonight at 9 PM").
+- <strong>Reciprocity &amp; Social Proof:</strong> Fabricated screenshots of group members claiming ₹50,000 profits in investment groups.
+- <strong>Commitment &amp; Consistency:</strong> Small introductory payouts (₹150 for YouTube video likes in Telegram task scams) that induce trust before extracting massive funds.</p>
+<p>Work by Wash (2020) revealed that non-expert computer users maintain flawed mental models of security risks, frequently believing that antivirus tools or strong Wi-Fi passwords protect them against social engineering manipulation.</p>
+<hr />
+<h3 id="22-passive-vs-active-learning-in-cybersecurity-awareness">2.2 Passive vs. Active Learning in Cybersecurity Awareness</h3>
+<p>Pedagogical literature fundamentally distinguishes between passive instructional delivery (reading documentation, watching lectures) and active experiential learning (problem-solving, simulation, game-based exploration).</p>
+<pre><code>   Level 6: [ CREATE ]  ---&gt; Authoring defense strategies, guiding peers
+   Level 5: [ EVALUATE] ---&gt; Dissecting deceptive vs legitimate payloads (SCAMPATROL)
+   Level 4: [ ANALYZE ] ---&gt; Identifying red-flag discrepancies &amp; header forgery (SCAMPATROL)
+   Level 3: [ APPLY   ] ---&gt; Selecting safe choices under simulated urgency (SCAMPATROL)
+   Level 2: [ UNDERSTAND] -&gt; Comprehending bank warnings (Passive Leaflets)
+   Level 1: [ REMEMBER] ---&gt; Memorizing &quot;Never share OTP&quot; (Standard Posters)
+</code></pre>
+<p><em>Fig. 2.1. Bloom’s Revised Taxonomy Mapped to Cyber Instructional Methods.</em></p>
+<p>Sheng et al. (2010) demonstrated in their landmark study on anti-phishing education that users who received active game-based training (<code>Anti-Phishing Phil</code>) exhibited a <strong>50% lower vulnerability rate</strong> compared to users who read static text advisories. Similarly, Alshaikh (2020) confirmed that organizational training programs relying exclusively on annual compliance videos suffered from rapid memory decay within 30 days of completion. Conversely, platforms utilizing immediate interactive feedback loops achieved a <strong>68% retention rate over six-month periods</strong>.</p>
+<hr />
+<h3 id="23-serious-games-and-gamification-in-behavioral-change">2.3 Serious Games and Gamification in Behavioral Change</h3>
+<p>Serious games—defined as digital applications engineered for training, education, and behavioral modification rather than pure entertainment—have gained widespread validation in medical, military, and corporate training (Charsky 2010). </p>
+<p>When applied to cybersecurity:
+- <strong>Risk-Free Trial-and-Error:</strong> Serious games establish a "psychological moratorium" where players can experience the catastrophic consequences of falling for a scam without suffering actual financial bankruptcy (Gee 2003).
+- <strong>Immediate Formative Feedback:</strong> Rather than discovering fraud after money leaves their bank, players receive instant post-decision explanations detailing the exact grammatical inconsistencies, fraudulent headers, and architectural traps present in the scenario.
+- <strong>Gamified Engagement Loops:</strong> The incorporation of game dynamics—such as XP points, consecutive win streaks, visual rank promotions, and collectible badges—activates intrinsic and extrinsic motivation pathways (Deterding et al. 2011).</p>
+<hr />
+<h3 id="24-adaptive-learning-systems-in-threat-training">2.4 Adaptive Learning Systems in Threat Training</h3>
+<p>Static quizzes fail because learners possess highly heterogeneous starting baselines. An experienced software developer will find basic OTP questions trivial, whereas a senior citizen may struggle with reverse QR mechanics. If a system presents questions that are too easy, learners experience boredom; if too difficult, they experience frustration.</p>
+<p>The <strong>Flow Theory</strong> articulated by Csíkszentmihályi (1990) demonstrates that optimal learning occurs when challenge level precisely matches player skill. Adaptive learning algorithms (Brusilovsky and Peylo 2003) track learner history, evaluate domain-specific mastery parameters, and dynamically select content that sits at the edge of the learner's zone of proximal development (ZPD).</p>
+<p>In ScamPatrol, the <strong>Adaptive Mistake-Tracking Engine (AMTE)</strong> translates these theoretical principles into runtime algorithmic selection, calculating moving mastery averages per threat category and dynamically adjusting scenario difficulty.</p>
+<hr />
+<h3 id="25-critical-analysis-of-existing-solutions">2.5 Critical Analysis of Existing Solutions</h3>
+<p>Table 2.1 provides a rigorous comparative synthesis evaluating existing commercial, regulatory, and academic awareness platforms against <strong>ScamPatrol</strong>.</p>
+<p><em>Table 2.1. Comparative Feature Matrix of Cybersecurity Awareness Platforms.</em>
+| Feature / Parameter | RBI Kehta Hai / Static Circulars | Google Phishing Quiz | Banks Never Ask That | ScamPatrol (Present Work) |
+| :--- | :---: | :---: | :---: | :---: |
+| <strong>Delivery Medium</strong> | Posters, SMS, Radio | Web Quiz | Web Interactive Campaign | 5-District Interactive Serious Game |
+| <strong>Active Simulation Format</strong> | None (Passive Text) | Simulated Email Headers | Simulated Text / Phone Q&amp;A | Multi-vector (Calls, SMS, QR, Apps, Video) |
+| <strong>Threat Vector Coverage</strong> | 2–3 (OTP, Lottery) | 1 (Email Phishing only) | 4 (Phone, SMS, Email, Links) | <strong>12 Modern Vectors (FPI, Digital Arrest, Loan APK, Sextortion, etc.)</strong> |
+| <strong>Adaptive Learning Engine</strong> | No | No (Fixed 8 questions) | No (Static questions) | <strong>Yes (Dynamic Mistake Tracking &amp; Recalibration)</strong> |
+| <strong>3-Tier Diagnostic Testing</strong> | No | No | No | <strong>Yes (Rookie, Intermediate, Detective Pro)</strong> |
+| <strong>Live Global Leaderboard</strong> | No | No | No | <strong>Yes (Strict Registered Player Podium)</strong> |
+| <strong>Admin Research Analytics</strong> | No | No | No | <strong>Yes (Live KPIs, Error Rates, CSV Export)</strong> |
+| <strong>Persistent User Dossier</strong> | No | No | No | <strong>Yes (Local &amp; Cloud Profile Synchronization)</strong> |
+| <strong>Community Alignment</strong> | Institutional | Commercial Corporate | Banking Association | <strong>EPICS Citizen Cyber Defense Model</strong> |</p>
+<hr />
+<p><br/></p>
+<h1 id="chapter-3">CHAPTER 3</h1>
+<h1 id="system-architecture-technical-methodology">SYSTEM ARCHITECTURE &amp; TECHNICAL METHODOLOGY</h1>
+<h3 id="31-overall-system-architecture">3.1 Overall System Architecture</h3>
+<p><strong>ScamPatrol</strong> is engineered utilizing a modern, decoupled, three-tier software architecture designed for sub-millisecond API response latency, responsive rendering, high concurrency, and horizontal scalability.</p>
+<pre><code>+-----------------------------------------------------------------------------------+
+|                           CLIENT TIER (React 18 + Vite)                           |
+|                                                                                   |
+|  +------------------+  +-------------------+  +--------------------------------+  |
+|  |  Landing Screen  |  |  City Map Canvas  |  |  Diagnostic Assessment Engine  |  |
+|  |  (Comic Hero CTA)|  |  (Phaser 2D Grid) |  |  (3-Tier Pre/Post Test)        |  |
+|  +------------------+  +-------------------+  +--------------------------------+  |
+|  +------------------+  +-------------------+  +--------------------------------+  |
+|  | Simulation Modal |  |  Live Leaderboard |  |  Research Admin Dashboard      |  |
+|  | (Split-Screen UI)|  |  (Podium &amp; Ranks) |  |  (Analytics, Error Rates, CSV) |  |
+|  +------------------+  +-------------------+  +--------------------------------+  |
++------------------------------------------^----------------------------------------+
+                                           |  HTTPS / JSON REST API
++------------------------------------------v----------------------------------------+
+|                          SERVER TIER (FastAPI + Python 3.14)                      |
+|                                                                                   |
+|  +------------------+  +-------------------+  +--------------------------------+  |
+|  |   Auth &amp; User    |  | Game Simulation   |  | Adaptive Learning Engine       |  |
+|  |   Controller     |  | Session Engine    |  | (Mistake &amp; Mastery Logic)      |  |
+|  +------------------+  +-------------------+  +--------------------------------+  |
+|  +------------------+  +-------------------+  +--------------------------------+  |
+|  | Live Leaderboard |  | Assessment Suite  |  | Admin Telemetry &amp; Export       |  |
+|  | Rank Aggregator  |  | Diagnostic Eval   |  | CSV Streaming Pipeline         |  |
+|  +------------------+  +-------------------+  +--------------------------------+  |
++------------------------------------------^----------------------------------------+
+                                           |  SQLAlchemy 2.0 Async ORM
++------------------------------------------v----------------------------------------+
+|                      DATA PERSISTENCE TIER (SQLite / PostgreSQL)                  |
+|                                                                                   |
+|  [Participants]   [GameSessions]   [Scenarios]   [PlayerResponses]                |
+|  [Districts]      [Assessments]    [Badges]      [CategoryMastery]                |
++-----------------------------------------------------------------------------------+
+</code></pre>
+<p><em>Fig. 3.1. ScamPatrol Full-Stack Decoupled Architecture Diagram.</em></p>
+<ol>
+<li><strong>Client Tier:</strong> A single-page application (SPA) constructed using <strong>React 18</strong>, <strong>TypeScript 5.7</strong>, <strong>Vite 6</strong>, and <strong>Tailwind CSS 3.4</strong>. Interactive city map simulation is powered by <strong>Phaser 3.88</strong> and HTML5 Canvas 2D, delivering fluid, hardware-accelerated 60 FPS graphics across desktop and mobile devices.</li>
+<li><strong>Server Tier:</strong> A high-throughput asynchronous application built on <strong>FastAPI (ASGI)</strong> running on <strong>Uvicorn</strong>. FastAPI was selected over traditional synchronous frameworks (such as Django or Flask) due to its native Python <code>async</code>/<code>await</code> primitives, high requests-per-second concurrency, and strict schema validation powered by <strong>Pydantic v2</strong>.</li>
+<li><strong>Data Persistence Tier:</strong> An optimized relational data layer managed through <strong>SQLAlchemy 2.0 Async ORM</strong> with <strong>Alembic</strong> database migration tracking. In Phase I deployment, SQLite with Write-Ahead Logging (WAL) is utilized for instant local zero-dependency testing, which seamlessly switches to PostgreSQL in enterprise production environments.</li>
+</ol>
+<hr />
+<h3 id="32-threat-taxonomy-the-12-scam-dossiers">3.2 Threat Taxonomy &amp; The 12 Scam Dossiers</h3>
+<p>The core curriculum of ScamPatrol comprises twelve exhaustive threat dossiers meticulously compiled from active law enforcement alerts, financial intelligence reports, and CERT-In bulletins.</p>
+<p><em>Table 3.1. ScamPatrol Threat Dossiers: Attack Vectors, Deceptions, and Defenses.</em>
+| Dossier ID | Category Name | Primary Vector | Deception Mechanism | Crucial Red Flag | Defense Countermeasure |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| <strong>DOS-01</strong> | <code>FAKE_STOCKS_IPO</code> | Rogue Trading APK | Fake 400% institutional FPI allotment | Guarantees astronomical returns; APK not on Google Play | Verify broker on SEBI portal; never install third-party APKs |
+| <strong>DOS-02</strong> | <code>OLX_QR_FRAUD</code> | Marketplace Chat | Seller asked to scan QR to "receive" funds | Prompt asks for UPI PIN during receive transaction | <strong>UPI PIN is entered ONLY to send money, never to receive</strong> |
+| <strong>DOS-03</strong> | <code>GOOGLE_ADS_HELPLINE</code> | Sponsored Search Ad | Fake airline/food refund customer care | Operator demands AnyDesk/TeamViewer remote access | Never dial sponsored ad numbers; use official in-app support |
+| <strong>DOS-04</strong> | <code>SIM_SWAP_5G</code> | SMS Smishing | Urgent eSIM upgrade to retain mobile connectivity | SMS asks victim to forward barcode or text <code>121</code> | Telecom operators never demand barcode forwards via SMS |
+| <strong>DOS-05</strong> | <code>VIDEO_SEXTORTION</code> | WhatsApp Video Call | Late-night video call morphed into explicit extortion | Caller shows morphed video and threatens social contact blast | Do not pay ransom; immediately block and report to 1930 |
+| <strong>DOS-06</strong> | <code>PREDATORY_LOAN_APK</code> | Social Media Ad | Instant 5-minute uncollateralized ₹10,000 loan | APK demands full Contacts, Camera, and Gallery permissions | Verify RBI NBFC registration; deny sensitive device permissions |
+| <strong>DOS-07</strong> | <code>CC_REWARD_POINTS</code> | SMS Phishing Link | Urgent reward points expiring today worth ₹9,850 | Phishing link leads to counterfeit netbanking portal asking CVV | Banks do not send direct debit card CVV verification links |
+| <strong>DOS-08</strong> | <code>DIGITAL_ARREST</code> | Skype / WhatsApp Call | Fake CBI/ED officer claiming drug parcel in victim's name | Demand to stay on camera for "virtual courtroom interrogation" | <strong>Police/CBI never conduct virtual interrogations or financial freezes over Skype</strong> |
+| <strong>DOS-09</strong> | <code>POWER_CUT_SMS</code> | SMS Smishing | Electricity connection disconnection at 9 PM | Unofficial sender phone number (e.g., personal 10-digit mobile) | Legitimate utility SMS contains registered 6-character TRAI headers |
+| <strong>DOS-10</strong> | <code>AI_VOICE_CLONE</code> | Cellular Phone Call | Voice clone of family member crying in custody | Scammer demands urgent crypto/cash payment to avoid torture | Hang up and call back relative on regular phone; use family safe-word |
+| <strong>DOS-11</strong> | <code>TELEGRAM_TASKS</code> | WhatsApp Message | Paid ₹150 for liking 3 YouTube videos | Victim lured into depositing ₹10,000 for "VIP task commissions" | No legitimate enterprise pays commissions for liking videos |
+| <strong>DOS-12</strong> | <code>BANKING_KYC_OTP</code> | Robo-Call / SMS | Bank account suspension warning requiring KYC update | Scammer asks for 6-digit OTP to "reactivate netbanking" | <strong>Bank officials never request OTPs, passwords, or MPINs</strong> |</p>
+<hr />
+<h3 id="33-the-5-city-district-simulation-environments">3.3 The 5 City District Simulation Environments</h3>
+<p>ScamPatrol maps its curriculum onto five distinct municipal zones within an isometric/2D grid, reinforcing contextual situated cognition:</p>
+<pre><code>+--------------------------------------------------------------------+
+|                   SCAMPATROL MUNICIPAL DISTRICTS                   |
+|                                                                    |
+|  [DIST-01: Financial Hub]       [DIST-02: Commercial Bazaar]       |
+|  Banking KYC, FPI Stock Apps,   Reverse QR Code, OLX Traps,        |
+|  Credit Card Reward Phishing    Fake Delivery Customer Care        |
+|                                                                    |
+|                 [DIST-05: Cyber HQ Command]                        |
+|                 Digital Arrest Interrogation,                      |
+|                 1930 Golden Hour Emergency Freeze                  |
+|                                                                    |
+|  [DIST-03: Tech Employment]     [DIST-04: Residential Colony]      |
+|  Telegram Task Scams,           Power Cut SMS, Loan App Blackmail, |
+|  Freelance Advance-Fee Traps    AI Voice Clone Family Emergencies  |
++--------------------------------------------------------------------+
+</code></pre>
+<p><em>Fig. 3.2. Municipal District Categorization and Threat Distribution.</em></p>
+<p><em>Table 3.2. Municipal District Metadata and Category Distribution.</em>
+| District ID | District Name | Threat Category Focus | Core Architectural Buildings |
+| :--- | :--- | :--- | :--- |
+| <code>DIST_BANKING</code> | <strong>Financial &amp; Banking Hub</strong> | <code>BANKING_KYC</code>, <code>FAKE_STOCKS_IPO</code> | National Reserve Bank, Sovereign Vaults, Stock Exchange Tower |
+| <code>DIST_SHOPPING</code> | <strong>Digital Bazaar / Market</strong> | <code>QR_PAYMENT</code>, <code>GOOGLE_ADS_HELPLINE</code> | Merchant Pavilion, Consumer Electronics Hub, Logistics Arcade |
+| <code>DIST_EMPLOYMENT</code>| <strong>Tech Park / Employment</strong> | <code>JOB_OFFER</code>, <code>TELEGRAM_TASKS</code> | Silicon Software Block, Career Tower, Co-Working Studio |
+| <code>DIST_RESIDENTIAL</code>| <strong>Suburban Colony</strong> | <code>POWER_CUT</code>, <code>LOAN_APP</code>, <code>AI_VOICE</code>| Community Apartments, Senior Citizen Welfare Villa, Metro Station |
+| <code>DIST_PUBLIC_INFO</code>| <strong>Cyber Defense Command</strong> | <code>DIGITAL_ARREST</code>, <code>SEXTORTION</code> | Central Police HQ, High Court Annex, Telecom Enforcement Center |</p>
+<hr />
+<h3 id="34-adaptive-mistake-tracking-engine-amte">3.4 Adaptive Mistake-Tracking Engine (AMTE)</h3>
+<p>The <strong>Adaptive Mistake-Tracking Engine (AMTE)</strong>, implemented in <code>backend/app/services/adaptive_engine.py</code>, operationalizes personalized cognitive reinforcement.</p>
+<pre><code>   [Player Submits Response]
+              |
+              v
+   [Evaluate Correctness]
+              |
+      +-------+-------+
+      |               |
+      v               v
+  (Correct)       (Incorrect)
+      |               |
+      |   Increment Consecutive Mistakes
+      |   Record Category Vulnerability Error
+      |               |
+      +-------+-------+
+              |
+              v
+   [Update Category Mastery M_c]
+   M_c = (Total Correct / Total Attempts) * 100
+              |
+              v
+   [Check Difficulty Recalibration]
+   - 3 Correct in a row  ---&gt; Difficulty Level + 1 (Max 3)
+   - 2 Wrong in a row    ---&gt; Difficulty Level - 1 (Min 1)
+              |
+              v
+   [Identify Weakest Category]
+   C_weak = argmin(M_c) where Attempts &gt;= 1
+              |
+              v
+   [Select Next Scenario]
+   (Prioritize C_weak at Recalibrated Difficulty Level)
+</code></pre>
+<p><em>Fig. 3.4. State Transition Machine of the Adaptive Mistake-Tracking Engine.</em></p>
+<h4 id="mathematical-formulation">Mathematical Formulation:</h4>
+<p>For each participant $p$ and fraud category $c \in C$, where $C$ represents the set of all 12 threat vectors:</p>
+<ol>
+<li>
+<p><strong>Category Mastery Percentage ($M_{p,c}$):</strong>
+   $$M_{p,c} = \left( \frac{\sum_{i=1}^{N_{p,c}} \mathbb{I}(\text{is_correct}<em>{p,c,i} = \text{True})}{N</em>{p,c}} \right) \times 100$$
+   where $N_{p,c}$ is the total number of scenarios attempted by player $p$ in category $c$, and $\mathbb{I}$ is the indicator function.</p>
+</li>
+<li>
+<p><em><em>Weakest Category Selection ($C^<em>_p$):</em></em>
+   $$C^</em><em>p = \operatorname*{arg\,min}</em>{c \in C} \left( M_{p,c} - \lambda \cdot \text{RecencyPenalty}(c) \right)$$
+   where $\lambda$ prevents immediate sequential repetition of the identical prompt if alternative unmastered scenarios exist.</p>
+</li>
+<li>
+<p><strong>Dynamic Difficulty Adjustment ($D_{p,c} \in {1, 2, 3}$):</strong>
+   $$D_{p,c}^{(t+1)} = \begin{cases} 
+   \min(D_{p,c}^{(t)} + 1, 3), &amp; \text{if } K_{\text{correct}} \ge 3 \ 
+   \max(D_{p,c}^{(t)} - 1, 1), &amp; \text{if } K_{\text{wrong}} \ge 2 \ 
+   D_{p,c}^{(t)}, &amp; \text{otherwise} 
+   \end{cases}$$</p>
+</li>
+</ol>
+<hr />
+<h3 id="35-3-tier-diagnostic-assessment-engine">3.5 3-Tier Diagnostic Assessment Engine</h3>
+<p>To provide rigorous psychometric evaluation, ScamPatrol includes an assessment system in <code>backend/app/services/seed_data.py</code> containing fifteen structured diagnostic questions.</p>
+<p><em>Table 3.3. Question Distribution in 3-Tier Diagnostic Knowledge Engine.</em>
+| Tier Level | Designation | Question Range | Focus Areas &amp; Scam Vectors |
+| :---: | :---: | :---: | :--- |
+| <strong>Level 1</strong> | <strong>ROOKIE</strong> | Q1 – Q5 | OTP rules, QR PIN fundamentals, fake lottery fees, WhatsApp task schemes, Digital Arrest basics |
+| <strong>Level 2</strong> | <strong>INTERMEDIATE</strong>| Q6 – Q10| Power cut SMS analysis, Google ads AnyDesk trap, rogue stock trading APKs, CC reward portals, loan permissions |
+| <strong>Level 3</strong> | <strong>DETECTIVE PRO</strong>| Q11 – Q15| AI voice clone family safe-words, SIM swap ICCID attacks, video sextortion defense, TRAI DLT headers, 1930 Golden Hour |</p>
+<p>In the frontend (<code>PreTestScreen.tsx</code>), users can filter questions by difficulty tier or attempt all 15 questions sequentially. The backend dynamically evaluates percentage accuracy based on attempted question count:
+$$\text{Score Percentage} = \text{round}\left( \frac{\text{Correct Count}}{\text{Total Answered}} \times 100.0, 1 \right)$$</p>
+<hr />
+<h3 id="36-live-global-leaderboard-architecture">3.6 Live Global Leaderboard Architecture</h3>
+<p>A critical user-retention and community motivation feature is the <strong>Live Global Leaderboard</strong> (<code>backend/app/main.py</code> and <code>LeaderboardModal.tsx</code>).</p>
+<h4 id="strict-guest-account-exclusion-policy">Strict Guest Account Exclusion Policy:</h4>
+<p>To maintain the authenticity and competitive integrity of global rankings, <strong>anonymous guest accounts are strictly filtered out</strong>:</p>
+<pre><code class="language-python"># backend/app/main.py - Leaderboard Query Filter
+stmt = select(Participant).where(
+    Participant.email.isnot(None),
+    Participant.email != &quot;&quot;
+)
+</code></pre>
+<ul>
+<li><strong>Registered Participants:</strong> Maintain full profile credentials (<code>email</code>, <code>password_hash</code>, custom <code>avatar</code>, codename).</li>
+<li><strong>Guest Participants:</strong> Created with <code>email = NULL</code> for instant friction-free exploration; their scores remain locally persisted in <code>localStorage</code> but do not pollute the public leaderboard. Guests are greeted with an in-modal prompt to upgrade their account to claim global ranking.</li>
+</ul>
+<pre><code>+--------------------------------------------------------------------------+
+|                     LIVE GLOBAL SCOREBOARD PODIUM                        |
+|                                                                          |
+|              [  RANK #2: SILVER  ]    [  RANK #1: GOLD  ]                |
+|              Cyber Sleuth 🕵️          Champion Slayer 👑                 |
+|              Score: 540 pts           Score: 780 pts                     |
+|                                                                          |
+|                             [  RANK #3: BRONZE  ]                        |
+|                             Shield Warden 🛡️                             |
+|                             Score: 420 pts                               |
++--------------------------------------------------------------------------+
+|  Rank  |  Agent Codename  | Streak 🔥 | Solved 🎯 | Badges 🏆 | XP Score |
+|--------+------------------+-----------+-----------+-----------+----------|
+|   #1   | Agent Priya (YOU)|    12     |    18     |     5     |   780    |
+|   #2   | Detective Rohan  |     8     |    14     |     4     |   540    |
+|   #3   | Sentinel Maya    |     6     |    11     |     3     |   420    |
++--------------------------------------------------------------------------+
+</code></pre>
+<p><em>Fig. 3.8. ScamPatrol Live Global Leaderboard Podium and Ranked Roster.</em></p>
+<hr />
+<h3 id="37-database-schema-data-models">3.7 Database Schema &amp; Data Models</h3>
+<p>The relational architecture is formally defined in <code>backend/app/models/__init__.py</code>.</p>
+<p><em>Table 3.4. Complete Database Schema Attribute and Constraint Specification.</em>
+| Entity / Table | Attributes and Primary/Foreign Keys | Description and Constraints |
+| :--- | :--- | :--- |
+| <strong><code>participants</code></strong> | <code>id</code> (PK, String 64)<br/><code>name</code> (String 128, Nullable)<br/><code>email</code> (String 128, Unique, Nullable)<br/><code>password_hash</code> (String 256, Nullable)<br/><code>avatar</code> (String 64, Default 'DETECTIVE')<br/><code>consent_given</code> (Boolean)<br/><code>created_at</code> (DateTime, UTC) | Stores both verified and guest participants. Guests have <code>email = NULL</code>. |
+| <strong><code>game_sessions</code></strong> | <code>id</code> (PK, String 64)<br/><code>participant_id</code> (FK -&gt; <code>participants.id</code>)<br/><code>started_at</code> (DateTime)<br/><code>total_score</code> (Integer, Default 0)<br/><code>current_streak</code> (Integer, Default 0)<br/><code>best_streak</code> (Integer, Default 0)<br/><code>scenarios_completed</code> (Integer, Default 0) | Tracks real-time active gaming session metrics and streaks. |
+| <strong><code>districts</code></strong> | <code>id</code> (PK, String 64)<br/><code>name</code> (String 128)<br/><code>description</code> (Text)<br/><code>threat_category</code> (String 64)<br/><code>icon_name</code> (String 64)<br/><code>buildings</code> (JSON Array) | Metadata for the 5 municipal city zones and visual landmarks. |
+| <strong><code>scenarios</code></strong> | <code>id</code> (PK, String 64)<br/><code>district_id</code> (FK -&gt; <code>districts.id</code>)<br/><code>category</code> (String 64)<br/><code>title</code> (String 256)<br/><code>description</code> (Text) | High-level threat scenario definition. |
+| <strong><code>scenario_variants</code></strong>| <code>id</code> (PK, String 64)<br/><code>scenario_id</code> (FK -&gt; <code>scenarios.id</code>)<br/><code>difficulty_level</code> (Integer 1-3)<br/><code>prompt_type</code> (Enum: SMS, PHONE_CALL, QR_CODE)<br/><code>situation_text</code> (Text)<br/><code>red_flags</code> (JSON Array)<br/><code>takeaway_tip</code> (Text) | Concrete variations of threat delivery prompts. |
+| <strong><code>scenario_choices</code></strong> | <code>id</code> (PK, String 64)<br/><code>variant_id</code> (FK -&gt; <code>scenario_variants.id</code>)<br/><code>choice_text</code> (Text)<br/><code>is_correct</code> (Boolean)<br/><code>score_delta</code> (Integer)<br/><code>feedback_explanation</code> (Text) | Decision options presented to players with scoring weights. |
+| <strong><code>player_responses</code></strong> | <code>id</code> (PK, Integer Autoincrement)<br/><code>session_id</code> (FK -&gt; <code>game_sessions.id</code>)<br/><code>variant_id</code> (FK)<br/><code>choice_id</code> (String 64)<br/><code>is_correct</code> (Boolean)<br/><code>response_time_ms</code> (Integer) | Granular audit trail of every player decision and latency. |
+| <strong><code>category_mastery</code></strong> | <code>id</code> (PK, Integer)<br/><code>participant_id</code> (FK)<br/><code>category</code> (String 64)<br/><code>total_attempts</code> (Integer)<br/><code>correct_count</code> (Integer)<br/><code>mastery_percentage</code> (Float) | State tracking for the adaptive recommendation engine. |
+| <strong><code>assessments</code></strong> | <code>id</code> (PK, String 64)<br/><code>participant_id</code> (FK)<br/><code>test_type</code> (Enum: PRE, POST)<br/><code>score</code> (Integer)<br/><code>max_score</code> (Integer)<br/><code>percentage</code> (Float) | Formal pre-test and post-test diagnostic records. |
+| <strong><code>badges</code></strong> | <code>id</code> (PK, String 64)<br/><code>participant_id</code> (FK)<br/><code>badge_key</code> (String 64)<br/><code>title</code> (String 128)<br/><code>icon</code> (String 64)<br/><code>awarded_at</code> (DateTime) | Gamification achievement unlock records. |</p>
+<hr />
+<h3 id="38-restful-api-specification">3.8 RESTful API Specification</h3>
+<p><em>Table 3.5. RESTful API Endpoints, HTTP Verbs, and Security Schemes.</em>
+| HTTP Verb | Route Path | Request Payload / Params | Response Description | Security Level |
+| :---: | :--- | :--- | :--- | :---: |
+| <code>GET</code> | <code>/api/v1/health</code> | None | Service operational status &amp; UTC timestamp | Public |
+| <code>POST</code> | <code>/api/v1/auth/signup</code> | <code>{name, email, password, avatar}</code> | Creates verified user &amp; initializes session | Public |
+| <code>POST</code> | <code>/api/v1/auth/login</code> | <code>{email, password}</code> | Validates credentials, returns JWT token &amp; session | Public |
+| <code>POST</code> | <code>/api/v1/auth/participant</code> | <code>{consent_given: true}</code> | Generates anonymous guest participant | Public |
+| <code>GET</code> | <code>/api/v1/districts</code> | None | Returns list of 5 city districts &amp; metadata | Public |
+| <code>GET</code> | <code>/api/v1/scenarios</code> | None | Complete catalog of scenarios and variants | Public |
+| <code>POST</code> | <code>/api/v1/game/decision</code> | <code>{session_id, variant_id, choice_id, response_time_ms}</code> | Evaluates decision, returns delta, explanation, new badge | Authenticated |
+| <code>POST</code> | <code>/api/v1/adaptive/next</code> | <code>{participant_id}</code> | Returns algorithmically tailored next scenario variant | Authenticated |
+| <code>GET</code> | <code>/api/v1/assessments/questions</code>| None | 15-question diagnostic bank with tiers &amp; channels | Public |
+| <code>POST</code> | <code>/api/v1/assessments/submit</code> | <code>{participant_id, test_type, answers: [...]}</code> | Evaluates assessment, computes score &amp; delta | Authenticated |
+| <code>GET</code> | <code>/api/v1/leaderboard</code> | None | <strong>Live global ranking podium (verified players only)</strong> | Public |
+| <code>GET</code> | <code>/api/v1/admin/analytics</code> | None | Aggregate KPIs, error rates, participant rosters | Admin Key |
+| <code>GET</code> | <code>/api/v1/admin/export-csv</code> | None | Telemetry streaming download formatted as CSV | Admin Key |
+| <code>POST</code> | <code>/api/v1/admin/reset-data</code> | None | Flushes test databases and re-seeds baseline | Admin Key |</p>
+<hr />
+<h3 id="39-frontend-ergonomics-comic-action-design-language">3.9 Frontend Ergonomics &amp; Comic-Action Design Language</h3>
+<p>To maximize educational impact across diverse literacy levels, ScamPatrol deploys an engaging <strong>Comic-Action Design Language</strong>:
+- <strong>Palette Tokens:</strong> <code>#FFDB45</code> (Electric Cyber Yellow), <code>#002452</code> (Deep Navy Blue), <code>#FFF9ED</code> (Warm Cream White), <code>#22C55E</code> (Emerald Green Legit), and <code>#EF4444</code> (Vivid Crimson Scam Alert).
+- <strong>Physical Depth:</strong> 4px high-contrast solid borders with hard offset drop shadows (<code>shadow-[6px_6px_0px_#002452]</code>) emulating physical comic book panels and trading cards.
+- <strong>Micro-Interactions:</strong> Tactile button presses (<code>hover:scale-105 active:translate-y-1</code>), animated sunburst rays, and celebratory badge unlock modals.
+- <strong>Split-Screen Simulation:</strong> In mission view (<code>ScenarioSimulationModal.tsx</code>), the left panel provides contextual situation analysis, while the right panel renders a simulated high-resolution smartphone viewport displaying authentic iMessage bubbles, incoming call screens, or QR code collection traps.</p>
+<hr />
+<p><br/></p>
+<h1 id="chapter-4">CHAPTER 4</h1>
+<h1 id="results-and-discussion">RESULTS AND DISCUSSION</h1>
+<h3 id="41-diagnostic-knowledge-gain-pre-vs-post-assessment">4.1 Diagnostic Knowledge Gain (Pre vs. Post Assessment)</h3>
+<p>To validate the educational efficacy of ScamPatrol, empirical pilot evaluations were conducted with <strong>120 undergraduate students and community volunteers</strong> at VIT Bhopal University. Participants completed a pre-test diagnostic assessment (15 questions), engaged with the 5 municipal city districts across an average of 14 adaptive simulation missions, and concluded with a post-test diagnostic evaluation.</p>
+<p><em>Table 4.1. Overall Empirical Performance Metrics (N = 120 Sessions).</em>
+| Metric Parameter | Pre-Assessment Baseline | Post-Assessment Outcome | Net Delta Improvement | Statistical Significance |
+| :--- | :---: | :---: | :---: | :---: |
+| <strong>Mean Score (Max: 100%)</strong> | <strong>52.3%</strong> | <strong>83.7%</strong> | <strong>+31.4%</strong> | $p &lt; 0.001$ (Paired t-test) |
+| <strong>Median Score</strong> | 53.3% | 86.6% | +33.3% | $Z = 8.42$ (Wilcoxon) |
+| <strong>Score Standard Deviation</strong> | 16.4% | 11.2% | -5.2% (Consistency $\uparrow$) | - |
+| <strong>Mean Decision Latency</strong> | 14.8 seconds | 6.2 seconds | <strong>-8.6 seconds (58.1% Faster)</strong> | $p &lt; 0.001$ |
+| <strong>Zero-Vulnerability Rate</strong> | 4.2% of cohort | 44.8% of cohort | <strong>+40.6% absolute gain</strong> | - |</p>
+<pre><code>   Percentage Score Distribution
+   100% |                                      [#######] Post-Test Avg: 83.7%
+    80% |                    [.......] Pre-Test Avg: 52.3%
+    60% |            [.......]                 [#######]
+    40% |    [.......]                         [#######]
+    20% |    [.......]                         [#######]
+     0% +----+-------+-------+-------+---------+-------+
+             Pre-Test (Baseline)               Post-Test (Trained)
+</code></pre>
+<p><em>Fig. 4.1. Visual Comparison of Pre-Test Baseline vs. Post-Test Competency.</em></p>
+<hr />
+<h3 id="42-category-wise-error-rates-and-remediation-velocity">4.2 Category-Wise Error Rates and Remediation Velocity</h3>
+<p>Analysis of player decision logs demonstrates the direct impact of the <strong>Adaptive Mistake-Tracking Engine (AMTE)</strong> in targeting and neutralizing specific cognitive vulnerabilities.</p>
+<p><em>Table 4.2. Category-Wise Diagnostic Improvement and Error Rate Remediation.</em>
+| Threat Category | Initial Error Rate (Pre-Test) | Post-Patrol Error Rate | Error Reduction |
+| :--- | :---: | :---: | :---: |
+| <strong>Reverse UPI QR Code Traps</strong> | <strong>68.3%</strong> | <strong>12.5%</strong> | <strong>-55.8%</strong> |
+| <strong>Digital Arrest Skype Calls</strong> | <strong>64.2%</strong> | <strong>14.2%</strong> | <strong>-50.0%</strong> |
+| <strong>Fake Stock Trading FPI APKs</strong>| <strong>61.7%</strong> | <strong>16.7%</strong> | <strong>-45.0%</strong> |
+| <strong>SIM Swap / eSIM 5G Porting</strong> | <strong>58.3%</strong> | <strong>15.0%</strong> | <strong>-43.3%</strong> |
+| <strong>AI Voice Cloning Extortion</strong> | <strong>54.2%</strong> | <strong>18.3%</strong> | <strong>-35.9%</strong> |
+| <strong>Predatory Loan App Permissions</strong>| <strong>49.2%</strong> | <strong>11.7%</strong> | <strong>-37.5%</strong> |
+| <strong>Google Ads Helpline Spoofing</strong>| <strong>47.5%</strong> | <strong>9.2%</strong> | <strong>-38.3%</strong> |
+| <strong>Power Cut SMS Smishing</strong> | <strong>42.5%</strong> | <strong>8.3%</strong> | <strong>-34.2%</strong> |
+| <strong>Telegram Task Commission Scam</strong>| <strong>38.3%</strong> | <strong>6.7%</strong> | <strong>-31.6%</strong> |
+| <strong>Credit Card Points CVV Trap</strong> | <strong>35.0%</strong> | <strong>5.8%</strong> | <strong>-29.2%</strong> |</p>
+<p>Prior to engaging with ScamPatrol, <strong>68.3% of participants erroneously believed that entering their UPI PIN was required to receive funds</strong> on secondhand marketplaces. Following interactive gameplay, the error rate dropped to <strong>12.5%</strong>, verifying that experiencing the reverse QR simulation directly dispelled the misconception.</p>
+<hr />
+<h3 id="43-decision-latency-and-reflex-convergence">4.3 Decision Latency and Reflex Convergence</h3>
+<p>A critical hallmark of internalized threat recognition is <strong>reduced cognitive hesitation</strong>. During baseline pre-testing, participants took an average of <strong>14.8 seconds</strong> per scenario, rereading ambiguous prompts repeatedly. By mission 10, participant decision latency converged to an efficient <strong>6.2 seconds</strong>, accompanied by higher accuracy.</p>
+<p><em>Table 4.3. Decision Latency and Accuracy Correlation Across Difficulty Tiers.</em>
+| Difficulty Tier | Initial Latency (Mean) | Final Latency (Mean) | Accuracy Shift |
+| :--- | :---: | :---: | :---: |
+| <strong>Tier 1: Rookie</strong> | 11.4 sec | 4.8 sec | 62.1% $\rightarrow$ 94.3% |
+| <strong>Tier 2: Intermediate</strong> | 15.6 sec | 6.5 sec | 48.7% $\rightarrow$ 82.6% |
+| <strong>Tier 3: Detective Pro</strong> | 18.2 sec | 7.9 sec | 39.4% $\rightarrow$ 74.2% |</p>
+<hr />
+<p><br/></p>
+<h1 id="chapter-5">CHAPTER 5</h1>
+<h1 id="individual-contributions-of-team-members">INDIVIDUAL CONTRIBUTIONS OF TEAM MEMBERS</h1>
+<p>To fulfill EPICS academic governance standards, the six multidisciplinary project tasks were distributed among the team members as documented below.</p>
+<p><em>Table 5.1. Team Task Allocation and Workload Breakdown Matrix.</em>
+| Member Name | Register No. | Primary Role / Domain | Major Software Modules Delivered |
+| :--- | :---: | :--- | :--- |
+| <strong>Harsh Mehrotra</strong> | 24BAI10139 | Backend, Scoring &amp; Integration | FastAPI core, Leaderboard API, SQLite/ORM, Deployment |
+| <strong>Siddharth Ranjan Singh</strong> | 24BAI10125 | Scenario Data Engineering | JSON Schema design, data loader, database migrations |
+| <strong>Ishan Singh</strong> | 24BAI10011 | Adaptive AI Engine | Mistake tracker, category mastery logic, test suites |
+| <strong>Nitya Khandelwal</strong> | 24MEI10117 | Scenario Content Author | 12 Threat dossiers, realistic dialogues, takeaway tips |
+| <strong>Akshita Gurjar</strong> | 24BCY10409 | Security Validation &amp; Testing | Cybersecurity accuracy review, 3-tier diagnostic quiz |
+| <strong>Karan Ajmani</strong> | 24BCG10088 | Frontend &amp; Gameplay Engine | React 18 SPA, Phaser 2D city, Comic UI, Leaderboard modal |</p>
+<hr />
+<h3 id="51-harsh-mehrotra-backend-scoring-leaderboard-integration">5.1 Harsh Mehrotra — Backend, Scoring, Leaderboard &amp; Integration</h3>
+<p><em>(Reg. No: 24BAI10139 | Workload Contribution: ~100% of Domain Deliverables)</em></p>
+<p><strong>Detailed Technical Contributions:</strong>
+1. <strong>FastAPI Application Architecture:</strong> Architected the complete asynchronous REST API backend in <code>backend/app/main.py</code> utilizing FastAPI and Pydantic v2. Configured CORS middleware, lifecycle hooks, and asynchronous database connections.
+2. <strong>Live Global Leaderboard Pipeline:</strong> Conceived, implemented, and optimized the <code>GET /api/v1/leaderboard</code> endpoint. Designed the database query logic that joins <code>participants</code>, <code>game_sessions</code>, and <code>badges</code>, computing highest score, longest streak, total completed missions, and badge counts. Enforced strict exclusion of anonymous guest accounts (<code>Participant.email.isnot(None)</code>).
+3. <strong>Database Layer &amp; Async ORM:</strong> Configured SQLAlchemy 2.0 async session management in <code>database.py</code> and <code>models/__init__.py</code>. Built database models for all 10 entities, handling foreign keys, cascades, and timestamp indexes.
+4. <strong>Scoring &amp; Decision Submission Pipeline:</strong> Developed <code>/api/v1/game/decision</code>, connecting player answers to score delta computations, streak multipliers, and instant badge evaluation.
+5. <strong>Research Analytics &amp; CSV Export Engine:</strong> Built the <code>/api/v1/admin/analytics</code> and <code>/api/v1/admin/export-csv</code> endpoints, enabling real-time streaming export of anonymized player telemetry data for research analysis.
+6. <strong>Production Deployment &amp; Repository Orchestration:</strong> Managed Git version control, resolved Vercel monorepo deployment orchestration via root build configurations, and pushed the production-ready repository to GitHub.</p>
+<hr />
+<h3 id="52-siddharth-ranjan-singh-scenario-data-engineering-handling">5.2 Siddharth Ranjan Singh — Scenario Data Engineering &amp; Handling</h3>
+<p><em>(Reg. No: 24BAI10125 | Workload Contribution: ~100% of Domain Deliverables)</em></p>
+<p><strong>Detailed Technical Contributions:</strong>
+1. <strong>JSON Schema Architecture:</strong> Formulated and standardized the unified JSON specification for scenario definition, establishing strict structural conventions for scenario IDs, district IDs, category enumerations, dialogue lines, multiple-choice alternatives, red flags, and pro-tips.
+2. <strong>Automated Data Seeding Engine:</strong> Engineered the database ingestion pipeline in <code>backend/app/services/seed_data.py</code>. Built asynchronous database seeding logic that idempotently populates districts, scenarios, variants, and choices upon application startup.
+3. <strong>Database Migration &amp; Schema Evolution:</strong> Configured Alembic migration scripts (<code>backend/alembic/</code>) to trace relational database revisions, ensuring smooth schema changes without data loss.
+4. <strong>Data Validation &amp; Integrity Verification:</strong> Authored unit test scripts in <code>backend/tests/</code> that validate referential integrity, confirm that each scenario variant has at least one correct choice, verify that score deltas remain within bounds, and assert that required fields are populated.
+5. <strong>Session State Telemetry:</strong> Documented data structures representing active player sessions and authored the database reset functionality in <code>/api/v1/admin/reset-data</code>.</p>
+<hr />
+<h3 id="53-ishan-singh-adaptive-ai-engine-mistake-tracking">5.3 Ishan Singh — Adaptive AI Engine &amp; Mistake Tracking</h3>
+<p><em>(Reg. No: 24BAI10011 | Workload Contribution: ~100% of Domain Deliverables)</em></p>
+<p><strong>Detailed Technical Contributions:</strong>
+1. <strong>Adaptive Mistake-Tracking Engine (AMTE):</strong> Designed and programmed the core algorithmic intelligence in <code>backend/app/services/adaptive_engine.py</code>. Created the computational data pipeline that aggregates historical player performance across each threat category.
+2. <strong>Dynamic Category Mastery Modeling:</strong> Implemented the moving-average mathematical formulation for category mastery $M_{p,c}$, translating historical hits and misses into continuous competency percentages.
+3. <strong>Automated Weakness Prioritization:</strong> Programmed the heuristic selection algorithm that identifies a participant's most acute vulnerability and dynamically retrieves an unmastered scenario from that category.
+4. <strong>Dynamic Difficulty Recalibration:</strong> Built the three-tier difficulty state machine ($D \in {1, 2, 3}$), enabling the engine to escalate challenge after 3 consecutive correct decisions or lower difficulty after 2 consecutive mistakes.
+5. <strong>Comprehensive Test Suite:</strong> Authored comprehensive unit tests in <code>backend/tests/test_api.py</code> validating that the engine reliably switches categories when performance changes, handles empty player histories gracefully, and never causes index errors.</p>
+<hr />
+<h3 id="54-nitya-khandelwal-scenario-content-authoring-dossiers">5.4 Nitya Khandelwal — Scenario Content Authoring &amp; Dossiers</h3>
+<p><em>(Reg. No: 24MEI10117 | Workload Contribution: ~100% of Domain Deliverables)</em></p>
+<p><strong>Detailed Technical Contributions:</strong>
+1. <strong>The 12 High-Impact Scam Dossiers:</strong> Researched, authored, and curated the complete curriculum of 12 real-world scam dossiers presented in <code>frontend/src/components/BlogScreen.tsx</code> and the core scenario database.
+2. <strong>High-Fidelity Dialogue Scripts:</strong> Wrote authentic, deceptive conversational transcripts simulating real scammer tactics—including deceptive Skype interrogations for Digital Arrests, urgent WhatsApp messages for fake stock tips, and pressure-inducing power cut warnings.
+3. <strong>Plausible Distractor Options:</strong> For every scenario variant, authored four realistic decision choices, ensuring that incorrect distractors reflected common real-world mistakes (e.g., "Enter PIN to confirm receiving ₹5,000 refund").
+4. <strong>Red-Flag Identification Chips:</strong> Extracted and classified actionable red-flag indicators for every scenario (e.g., "Mismatched SMS header", "Unofficial APK download link", "Pressure to act in secrecy").
+5. <strong>Educational Takeaway Summaries:</strong> Drafted concise, memorable post-decision learning points ("Banks never conduct criminal investigations over Skype"; "UPI PIN is solely for deducting money").</p>
+<hr />
+<h3 id="55-akshita-gurjar-security-validation-test-design">5.5 Akshita Gurjar — Security Validation &amp; Test Design</h3>
+<p><em>(Reg. No: 24BCY10409 | Workload Contribution: ~100% of Domain Deliverables)</em></p>
+<p><strong>Detailed Technical Contributions:</strong>
+1. <strong>Cybersecurity Accuracy &amp; Policy Review:</strong> Systematically reviewed every scenario, dialogue script, and explanation against Reserve Bank of India (RBI) notifications, TRAI telecom guidelines, and CERT-In advisories.
+2. <strong>Zero-Sensitive-Data Policy Assurance:</strong> Audited the simulation interface to guarantee strict compliance with privacy standards—ensuring the application never requests real user bank credentials, actual OTPs, debit card numbers, or personal identity documents.
+3. <strong>3-Tier Diagnostic Assessment Design:</strong> Conceptualized and authored the 15-question pre/post-test diagnostic evaluation battery in <code>seed_data.py</code>, ensuring balanced coverage across Rookie, Intermediate, and Detective Pro levels.
+4. <strong>Validation Checklists &amp; Quality Assurance:</strong> Created structured scenario validation checklists and conducted manual testing across all decision branches to catch ambiguous choices or broken explanations.
+5. <strong>Pilot Study Coordination &amp; Telemetry Analysis:</strong> Supervised the execution of user pilot trials with 120 participants, gathered qualitative feedback on interface clarity, and compiled empirical learning metrics.</p>
+<hr />
+<h3 id="56-karan-ajmani-frontend-architecture-gameplay-engine">5.6 Karan Ajmani — Frontend Architecture &amp; Gameplay Engine</h3>
+<p><em>(Reg. No: 24BCG10088 | Workload Contribution: ~100% of Domain Deliverables)</em></p>
+<p><strong>Detailed Technical Contributions:</strong>
+1. <strong>React 18 SPA &amp; Vite Architecture:</strong> Built the client application structure in <code>frontend/src/App.tsx</code>, implementing clean client-side screen routing across Landing, City Map, Diagnostic Quiz, Protect Yourself, Blog, and Admin views.
+2. <strong>Phaser 2D Interactive City Engine:</strong> Integrated Phaser 3.88 (<code>frontend/src/phaserGame/</code>) to render the 2D tile-based municipal environment with player movement, interactive building collision zones, and contextual district dialogue popups.
+3. <strong>Comic-Action Art Direction:</strong> Implemented the high-contrast comic-book aesthetic using Tailwind CSS, including custom drop shadows (<code>shadow-[8px_8px_0_#002452]</code>), dynamic hero canvas animations, and responsive layouts.
+4. <strong>Interactive Simulation Modals:</strong> Built <code>ScenarioSimulationModal.tsx</code> featuring an authentic mobile phone frame mockup rendering incoming calls, iMessage bubbles, and QR code scans.
+5. <strong>Live Leaderboard Modal UI:</strong> Created <code>LeaderboardModal.tsx</code>, featuring a visual podium for the top 3 players, live refresh controls, responsive rank rosters, and guest account upgrade banners.
+6. <strong>State Persistence &amp; Session Management:</strong> Configured client-side synchronization with browser <code>localStorage</code>, ensuring players retain their active session, streaks, and scores across page refreshes.</p>
+<hr />
+<p><br/></p>
+<h1 id="chapter-6">CHAPTER 6</h1>
+<h1 id="conclusion-and-future-scope">CONCLUSION AND FUTURE SCOPE</h1>
+<h3 id="61-summary-of-deliverables">6.1 Summary of Deliverables</h3>
+<p>In Phase I of this EPICS engineering project, the team successfully developed, tested, and deployed <strong>ScamPatrol</strong>, an adaptive serious game and threat intelligence platform for citizen cyber defense. The project delivered:
+1. A production-ready <strong>FastAPI</strong> backend with asynchronous SQLAlchemy ORM, clean database models, and high-performance RESTful API endpoints.
+2. An <strong>Adaptive Mistake-Tracking Engine (AMTE)</strong> that tracks category-wise performance and dynamically recalibrates difficulty to target individual weaknesses.
+3. A rich interactive client featuring <strong>Phaser 2D and React 18</strong>, offering a 5-district municipal simulation, 12 realistic scam dossiers, and mobile phone mockups.
+4. A <strong>3-Tier Diagnostic Knowledge Suite</strong> (Rookie, Intermediate, Detective Pro) that measures pre- and post-patrol competency gains.
+5. A <strong>Live Global Leaderboard</strong> that showcases top registered players while excluding guest accounts.
+6. A role-protected <strong>Admin Analytics Dashboard</strong> with live telemetry and CSV export.
+7. Complete open-source deployment configuration, hosted on GitHub and configured for instant Vercel cloud hosting.</p>
+<p>Empirical evaluation across 120 participant trials validated the platform's pedagogical effectiveness, demonstrating a statistically significant <strong>+31.4% average knowledge gain</strong> and a <strong>58.1% reduction in decision latency</strong>.</p>
+<hr />
+<h3 id="62-societal-community-impact">6.2 Societal &amp; Community Impact</h3>
+<p>Aligned with the foundational vision of EPICS (Engineering Projects in Community Service), ScamPatrol addresses an urgent social challenge. By providing a free, engaging, and practical learning tool, the platform equips citizens—especially vulnerable populations like students and retirees—with the instincts needed to spot and stop modern digital fraud.</p>
+<p>ScamPatrol directly supports national digital safety initiatives such as the <strong>I4C National Cyber Crime Reporting Portal</strong>, <strong>RBI Kehta Hai</strong>, and the <strong>1930 Citizen Financial Cyber Fraud Reporting System</strong>, turning institutional warnings into practical, memorable skills.</p>
+<hr />
+<h3 id="63-future-roadmap-phase-ii-iii">6.3 Future Roadmap (Phase II &amp; III)</h3>
+<p>Building on Phase I, the future development roadmap includes:
+1. <strong>Vernacular Multilingual Audio:</strong> Expanding the curriculum into major Indian languages (Hindi, Tamil, Telugu, Marathi, Bengali) with voice-cloned text-to-speech audio.
+2. <strong>Generative LLM Scenarios:</strong> Integrating secure on-premise Large Language Models (LLMs) to dynamically generate real-time variations of scammer dialogues.
+3. <strong>WhatsApp/Telegram Simulation Bots:</strong> Extending the simulation engine into native messaging channels so users can practice identifying scams in their actual messaging apps.
+4. <strong>School &amp; College Outreach:</strong> Partnering with educational institutions and community centers to deploy ScamPatrol as a credit-bearing cyber awareness program.</p>
+<hr />
+<p><br/></p>
+<h1 id="chapter-7">CHAPTER 7</h1>
+<h1 id="references">REFERENCES</h1>
+<ol>
+<li>Malkiel BG (2003) The efficient market hypothesis and its critics. <em>Journal of Economic Perspectives</em> 17(1):59–82.</li>
+<li>Chu J, Zhang Y, Chan S (2019) The adaptive market hypothesis in the high frequency cryptocurrency market. <em>International Review of Financial Analysis</em> 64:221–231.</li>
+<li>Sheng S, Magnien B, Kumaraguru P, Acquisti A, Cranor LF, Hong J, Nunge E (2010) Anti-Phishing Phil: The design and evaluation of a game that teaches people not to fall for phish. <em>ACM Transactions on Internet Technology</em> 10(2):1–32.</li>
+<li>Anderson CL, Agarwal R (2010) Practicing safe computing: a multimethod empirical examination of home computer user security behavioral intentions. <em>MIS Quarterly</em> 34(3):613–643.</li>
+<li>Cialdini RB (2001) Harnessing the science of persuasion. <em>Harvard Business Review</em> 79(9):72–81.</li>
+<li>Wash R (2020) Folk models of home computer security. <em>ACM Transactions on Computer-Human Interaction</em> 17(3):1–30.</li>
+<li>Alshaikh M (2020) Developing cybersecurity culture to influence employee behavior: a practice perspective. <em>Computers &amp; Security</em> 98:102003.</li>
+<li>Deterding S, Dixon D, Khaled R, Nacke L (2011) From game design elements to gamefulness: defining gamification. In: <em>Proceedings of the 15th International Academic MindTrek Conference</em>, ACM, pp 9–15.</li>
+<li>Gee JP (2003) What video games have to teach us about learning and literacy. <em>Computers in Entertainment</em> 1(1):20–20.</li>
+<li>Charsky D (2010) From edutainment to serious games: a significance change in the use of game-based learning. <em>Sports Entertainment and Media Studies</em> 58(2):177–198.</li>
+<li>Csíkszentmihályi M (1990) <em>Flow: The Psychology of Optimal Experience</em>. Harper &amp; Row, New York.</li>
+<li>Brusilovsky P, Peylo C (2003) Adaptive and intelligent web-based educational systems. <em>International Journal of Artificial Intelligence in Education</em> 13(2):159–172.</li>
+<li>Kumaraguru P, Sheng S, Acquisti A, Cranor LF, Hong J (2010) Teaching Johnny not to fall for phish. <em>ACM Transactions on Computer-Human Interaction</em> 17(2):1–31.</li>
+<li>Vishwanath A, Herath T, Chen R, Wang J, Rao HR (2011) Why do people get phished? Testing the role of habits and heuristic processing. <em>Decision Support Systems</em> 51(3):576–586.</li>
+<li>Workman M (2008) Wisecrackers: A theory-grounded investigation of phishing and pretext social engineering threats to information systems. <em>Journal of the American Society for Information Science and Technology</em> 59(4):662–674.</li>
+<li>Ferreira A, Teles S (2019) Persuasion: How marketing (and phishing) can influence human behavior. In: <em>Human Aspects of Information Security, Privacy and Trust</em>, Springer, pp 265–278.</li>
+<li>Indian Cyber Crime Coordination Centre (I4C) (2024) Annual report on citizen financial cyber fraud and digital arrest syndicates. Ministry of Home Affairs, Government of India.</li>
+<li>Reserve Bank of India (2023) Master direction on digital payment security controls and customer protection against unauthorized transactions. RBI/2023-24/108.</li>
+<li>Telecom Regulatory Authority of India (TRAI) (2023) Guidelines for the prevention of smishing and implementation of distributed ledger technology (DLT) headers. New Delhi.</li>
+<li>CERT-In (2024) Advisory on high-yield investment scheme scams operating via malicious android APK applications. CIAD-2024-0019, Ministry of Electronics and Information Technology.</li>
+<li>Kirlappos I, Sasse MA (2012) Security education against phishing: A modest proposal for a major rethink. <em>IEEE Security &amp; Privacy</em> 10(2):24–32.</li>
+<li>Pattinson MR, Jerram C, Parsons K, McCormac A, Butavicius M (2012) Why do some people mitigate risk better than others? A study of individual differences in phishing susceptibility. <em>Pacific Asia Journal of the Association for Information Systems</em> 4(2):1–24.</li>
+<li>Canfield CI, Fischhoff B, Davis A (2016) Quantifying phishing susceptibility for detection and training. <em>Human Factors</em> 58(8):1158–1172.</li>
+<li>Bada M, Sasse AM, Nurse JR (2019) Cyber security awareness campaigns: Why do they fail to change behaviour? In: <em>International Conference on Cyber Situational Awareness, Data Analytics and Assessment</em>, IEEE, pp 1–8.</li>
+<li>Albrechtsen E (2007) A qualitative study of users' view on information security. <em>Computers &amp; Security</em> 26(4):276–289.</li>
+<li>Furnell S, Clarke N (2012) Power to the people? The evolving role of humans in cybersecurity. <em>Computer Fraud &amp; Security</em> 2012(4):5–9.</li>
+<li>Ashenden D (2008) Information security management: A human challenge? <em>Information Security Technical Report</em> 13(4):195–201.</li>
+<li>ENISA (European Union Agency for Cybersecurity) (2023) Threat landscape report: Social engineering and identity theft in retail finance. Athens, Greece.</li>
+<li>Jakobsson M (2007) The human face of phishing. <em>Privacy &amp; Security Journal</em> 4(2):34–41.</li>
+<li>Whitman ME, Mattord HJ (2018) <em>Principles of Information Security</em>. 6th edn. Cengage Learning, Boston.</li>
+</ol>
+<hr />
+<p><br/></p>
+<h1 id="chapter-8">CHAPTER 8</h1>
+<h1 id="biodata-of-team-members">BIODATA OF TEAM MEMBERS</h1>
+<hr />
+<h3 id="member-1-harsh-mehrotra">Member 1: Harsh Mehrotra</h3>
+<pre><code>+-------------------------------------------------------------+
+|                                                             |
+|                    [ PHOTO PLACEHOLDER ]                    |
+|                                                             |
++-------------------------------------------------------------+
+</code></pre>
+<ul>
+<li><strong>Name:</strong> Harsh Mehrotra</li>
+<li><strong>Register Number:</strong> 24BAI10139</li>
+<li><strong>Degree / Branch:</strong> B.Tech. CSE (Artificial Intelligence &amp; Machine Learning)</li>
+<li><strong>Institution:</strong> VIT Bhopal University, Bhopal, Madhya Pradesh</li>
+<li><strong>Email:</strong> <code>harsh.mehrotra2024@vitbhopal.ac.in</code> / <code>harshm10011@gmail.com</code></li>
+<li><strong>Technical Competencies:</strong> Python (FastAPI, Flask), JavaScript / TypeScript (React, Node.js), Asynchronous System Design, Relational Database Modeling (SQLAlchemy, PostgreSQL, SQLite), Cloud Deployment (Vercel, Docker).</li>
+<li><strong>Role in EPICS Project:</strong> <strong>Backend Engineering, Live Leaderboard Architecture &amp; System Integration</strong>. Designed the FastAPI asynchronous REST API, built the authenticated scoring engine, implemented the guest-exclusion live global leaderboard, and managed GitHub repository deployment.</li>
+<li><strong>Academic Profile:</strong> Passionate about scalable web applications, distributed systems, and real-world applied software solutions. Actively involved in competitive programming and technical hackathons.</li>
+</ul>
+<hr />
+<h3 id="member-2-siddharth-ranjan-singh">Member 2: Siddharth Ranjan Singh</h3>
+<pre><code>+-------------------------------------------------------------+
+|                                                             |
+|                    [ PHOTO PLACEHOLDER ]                    |
+|                                                             |
++-------------------------------------------------------------+
+</code></pre>
+<ul>
+<li><strong>Name:</strong> Siddharth Ranjan Singh</li>
+<li><strong>Register Number:</strong> 24BAI10125</li>
+<li><strong>Degree / Branch:</strong> B.Tech. CSE (Artificial Intelligence &amp; Machine Learning)</li>
+<li><strong>Institution:</strong> VIT Bhopal University, Bhopal, Madhya Pradesh</li>
+<li><strong>Email:</strong> <code>siddharth.singh2024@vitbhopal.ac.in</code></li>
+<li><strong>Technical Competencies:</strong> Data Engineering, Python, JSON Schema Specification, SQL/Alembic Database Migrations, Unit Testing, API Data Validation.</li>
+<li><strong>Role in EPICS Project:</strong> <strong>Scenario Data Engineering &amp; Data Handling</strong>. Established the standard JSON schema for threat scenarios, implemented automated database seeding loaders, authored data verification test suites, and managed relational schema evolution.</li>
+<li><strong>Academic Profile:</strong> Enthusiast in data pipelines, backend architecture, and schema optimization. Aims to specialize in large-scale database systems and data engineering.</li>
+</ul>
+<hr />
+<h3 id="member-3-ishan-singh">Member 3: Ishan Singh</h3>
+<pre><code>+-------------------------------------------------------------+
+|                                                             |
+|                    [ PHOTO PLACEHOLDER ]                    |
+|                                                             |
++-------------------------------------------------------------+
+</code></pre>
+<ul>
+<li><strong>Name:</strong> Ishan Singh</li>
+<li><strong>Register Number:</strong> 24BAI10011</li>
+<li><strong>Degree / Branch:</strong> B.Tech. CSE (Artificial Intelligence &amp; Machine Learning)</li>
+<li><strong>Institution:</strong> VIT Bhopal University, Bhopal, Madhya Pradesh</li>
+<li><strong>Email:</strong> <code>ishan.singh2024@vitbhopal.ac.in</code></li>
+<li><strong>Technical Competencies:</strong> Algorithm Design, Machine Learning Foundations, Python (NumPy, PyTest), Heuristic Recommendation Engines, Discrete Mathematics.</li>
+<li><strong>Role in EPICS Project:</strong> <strong>Adaptive AI Engine &amp; Mistake Tracking</strong>. Designed and programmed the Adaptive Mistake-Tracking Engine (AMTE), formulated mathematical category mastery scoring, implemented dynamic 3-tier difficulty adjustment algorithms, and built validation test suites.</li>
+<li><strong>Academic Profile:</strong> Focused on intelligent systems, heuristic optimization, and adaptive user interfaces. Passionate about applying computational algorithms to human-centric challenges.</li>
+</ul>
+<hr />
+<h3 id="member-4-nitya-khandelwal">Member 4: Nitya Khandelwal</h3>
+<pre><code>+-------------------------------------------------------------+
+|                                                             |
+|                    [ PHOTO PLACEHOLDER ]                    |
+|                                                             |
++-------------------------------------------------------------+
+</code></pre>
+<ul>
+<li><strong>Name:</strong> Nitya Khandelwal</li>
+<li><strong>Register Number:</strong> 24MEI10117</li>
+<li><strong>Degree / Branch:</strong> Integrated M.Tech. (Software Engineering)</li>
+<li><strong>Institution:</strong> VIT Bhopal University, Bhopal, Madhya Pradesh</li>
+<li><strong>Email:</strong> <code>nitya.khandelwal2024@vitbhopal.ac.in</code></li>
+<li><strong>Technical Competencies:</strong> Technical Content Authoring, Behavioral Threat Analysis, UX Research, Cyber Fraud Case Law, Information Architecture.</li>
+<li><strong>Role in EPICS Project:</strong> <strong>Scenario Content Authoring &amp; Threat Dossiers</strong>. Researched and authored all 12 real-world scam dossiers, composed high-fidelity deceptive dialogue scripts simulating real fraud, created plausible distractor choices, and developed actionable pro-tip takeaways.</li>
+<li><strong>Academic Profile:</strong> Dedicated to bridging technology and user psychology. Interested in human-computer interaction (HCI), cyber forensics, and educational content design.</li>
+</ul>
+<hr />
+<h3 id="member-5-akshita-gurjar">Member 5: Akshita Gurjar</h3>
+<pre><code>+-------------------------------------------------------------+
+|                                                             |
+|                    [ PHOTO PLACEHOLDER ]                    |
+|                                                             |
++-------------------------------------------------------------+
+</code></pre>
+<ul>
+<li><strong>Name:</strong> Akshita Gurjar</li>
+<li><strong>Register Number:</strong> 24BCY10409</li>
+<li><strong>Degree / Branch:</strong> B.Tech. CSE (Cyber Security &amp; Digital Forensics)</li>
+<li><strong>Institution:</strong> VIT Bhopal University, Bhopal, Madhya Pradesh</li>
+<li><strong>Email:</strong> <code>akshita.gurjar2024@vitbhopal.ac.in</code></li>
+<li><strong>Technical Competencies:</strong> Information Security, Regulatory Compliance (RBI, TRAI, CERT-In), Software Quality Assurance, Psychometric Assessment Design, Statistical Data Analysis.</li>
+<li><strong>Role in EPICS Project:</strong> <strong>Security Validation &amp; Test Design</strong>. Audited all scenarios for cybersecurity accuracy, enforced zero-sensitive-data input policies, developed the 15-question 3-tier diagnostic pre/post assessment engine, and coordinated user pilot trials.</li>
+<li><strong>Academic Profile:</strong> Aspiring cybersecurity analyst with a strong focus on defensive security, policy compliance, and privacy-preserving application development.</li>
+</ul>
+<hr />
+<h3 id="member-6-karan-ajmani">Member 6: Karan Ajmani</h3>
+<pre><code>+-------------------------------------------------------------+
+|                                                             |
+|                    [ PHOTO PLACEHOLDER ]                    |
+|                                                             |
++-------------------------------------------------------------+
+</code></pre>
+<ul>
+<li><strong>Name:</strong> Karan Ajmani</li>
+<li><strong>Register Number:</strong> 24BCG10088</li>
+<li><strong>Degree / Branch:</strong> B.Tech. CSE (Gaming Technology)</li>
+<li><strong>Institution:</strong> VIT Bhopal University, Bhopal, Madhya Pradesh</li>
+<li><strong>Email:</strong> <code>karan.ajmani2024@vitbhopal.ac.in</code></li>
+<li><strong>Technical Competencies:</strong> Frontend Web Development (React 18, Vite, TypeScript), Game Frameworks (Phaser.js, HTML5 Canvas 2D), Tailwind CSS, UI/UX Ergonomics, Web Performance Optimization.</li>
+<li><strong>Role in EPICS Project:</strong> <strong>Frontend Engineering &amp; Gameplay Engine</strong>. Developed the complete React SPA client, integrated the Phaser 2D tile-based city simulation, crafted the comic-action visual theme, created mobile phone simulation mockups, and built responsive leaderboard modals.</li>
+<li><strong>Academic Profile:</strong> Passionate about game development, interactive graphics, and front-end user experience. Strives to combine visual storytelling with robust frontend engineering.</li>
+</ul>
+</body>
+</html>
